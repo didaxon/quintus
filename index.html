@@ -1,0 +1,2321 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Scribe Quintus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : marbre froid, rouge pompéien pour l'action, bronze pour les pièces. */
+:root{
+  --bg:#EDEFF3; --surface:#FFFFFF; --field:#F6F7F9; --ink:#1C2230; --muted:#566074; --line:#D2D7E0;
+  --red:#A3301F; --red-ink:#FFFFFF; --coin:#C48A1D; --coin-edge:#8F6210; --bronze:#8A5D0E;
+  --bronze-wash:rgba(138,93,14,.12); --good:#1D7448; --good-wash:rgba(29,116,72,.12); --warn:#A85500;
+  --focus:#2B5FD9;
+  --c-nom-line:#C8392B; --c-nom-bg:rgba(200,57,43,.16);
+  --c-voc-line:#B8901E; --c-voc-bg:rgba(184,144,30,.22);
+  --c-acc-line:#2E5FA3; --c-acc-bg:rgba(46,95,163,.16);
+  --c-gen-line:#BF6A1E; --c-gen-bg:rgba(191,106,30,.18);
+  --c-dat-line:#2E7D4F; --c-dat-bg:rgba(46,125,79,.16);
+  --c-abl-line:#B23E78; --c-abl-bg:rgba(178,62,120,.16);
+  --display:"Josefin Sans","Trebuchet MS",Arial,sans-serif; --body:"Nunito Sans","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171D; --surface:#1C2028; --field:#171A21; --ink:#ECEAE4; --muted:#9BA4B4; --line:#2D3340;
+  --red:#E26A52; --red-ink:#1A0D0A; --coin:#DDA83A; --coin-edge:#A9791A; --bronze:#E3B24F;
+  --bronze-wash:rgba(227,178,79,.16); --good:#54C48A; --good-wash:rgba(84,196,138,.16); --warn:#F0A04B;
+  --c-nom-line:#E2695C; --c-nom-bg:rgba(226,105,92,.22);
+  --c-voc-line:#E2C158; --c-voc-bg:rgba(226,193,88,.22);
+  --c-acc-line:#74A3E8; --c-acc-bg:rgba(116,163,232,.22);
+  --c-gen-line:#E2953F; --c-gen-bg:rgba(226,149,63,.22);
+  --c-dat-line:#6FC28F; --c-dat-bg:rgba(111,194,143,.22);
+  --c-abl-line:#E084B0; --c-abl-bg:rgba(224,132,176,.22);
+  --focus:#7AA2FF; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#14171D; --surface:#1C2028; --field:#171A21; --ink:#ECEAE4; --muted:#9BA4B4; --line:#2D3340;
+  --red:#E26A52; --red-ink:#1A0D0A; --coin:#DDA83A; --coin-edge:#A9791A; --bronze:#E3B24F;
+  --bronze-wash:rgba(227,178,79,.16); --good:#54C48A; --good-wash:rgba(84,196,138,.16); --warn:#F0A04B;
+  --c-nom-line:#E2695C; --c-nom-bg:rgba(226,105,92,.22);
+  --c-voc-line:#E2C158; --c-voc-bg:rgba(226,193,88,.22);
+  --c-acc-line:#74A3E8; --c-acc-bg:rgba(116,163,232,.22);
+  --c-gen-line:#E2953F; --c-gen-bg:rgba(226,149,63,.22);
+  --c-dat-line:#6FC28F; --c-dat-bg:rgba(111,194,143,.22);
+  --c-abl-line:#E084B0; --c-abl-bg:rgba(224,132,176,.22);
+  --focus:#7AA2FF; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+button,textarea,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{max-width:780px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;color:var(--muted);line-height:1.3}
+.purse-wrap{display:flex;align-items:center;gap:14px}
+.purse{display:flex;align-items:center;gap:8px;position:relative}
+.purse-icon{width:28px;height:38px;flex:none}
+.coin-row{display:flex;flex-wrap:wrap;gap:2px;width:52px;flex:none}
+.coin-dot{width:9px;height:9px;border-radius:50%;background:var(--coin);border:1.5px solid var(--coin-edge);transition:opacity .5s ease,transform .5s ease}
+.coin-dot.spent{opacity:0;transform:scale(.3)}
+.amt{font-family:var(--display);font-weight:700;font-size:1.55rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt abbr{font-size:.75rem;letter-spacing:.08em;color:var(--bronze);text-decoration:none;margin-left:2px}
+.delta{position:absolute;right:0;top:100%;font-family:var(--display);font-weight:700;color:var(--red);animation:fall 1.4s ease-out forwards;pointer-events:none;white-space:nowrap}
+.delta.gain{color:var(--good)}
+.flying-coin{position:fixed;left:0;top:0;z-index:50;pointer-events:none;font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--good);transition:transform .75s cubic-bezier(.3,.6,.35,1),opacity .75s ease;opacity:1}
+@keyframes fall{from{opacity:1;transform:translateY(-4px)}to{opacity:0;transform:translateY(18px)}}
+.btn.quiet{border-color:transparent;background:none;color:var(--muted);text-decoration:underline;padding:6px 4px;font-weight:600;font-size:.82rem;cursor:pointer;border:none}
+
+main{max-width:780px;margin:0 auto;padding:22px 16px 72px}
+.lead{font-size:1.05rem;max-width:62ch;color:var(--ink)}
+.lead.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.tarif{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+.tarif td{padding:8px 0;border-top:1px solid var(--line)}
+.tarif td:last-child{text-align:right;font-family:var(--display);font-weight:700;white-space:nowrap;color:var(--bronze)}
+.tarif caption{caption-side:bottom;text-align:left;font-size:.82rem;font-style:italic;color:var(--muted);padding-top:10px}
+.tarif-details summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:1.1rem;list-style:none;display:flex;align-items:center;gap:8px}
+.tarif-details summary::-webkit-details-marker{display:none}
+.tarif-details .chev{font-size:.75rem;color:var(--muted);transition:transform .15s ease}
+.tarif-details[open] .chev{transform:rotate(90deg)}
+.tarif-details .tarif{margin-top:14px}
+.hint{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-family:var(--display);letter-spacing:.01em}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+.pips{display:flex;gap:6px;margin:18px 0 6px}
+.pip{flex:1;height:9px;min-width:22px;border-radius:5px;background:var(--line);border:none;padding:0;cursor:pointer}
+.pip.done{background:var(--good)}
+.pip.cur{background:var(--red)}
+.pip:disabled{cursor:not-allowed;opacity:.5}
+.pip.final{flex:0 0 auto;width:34px;font-size:1rem;display:flex;align-items:center;justify-content:center;background:none;border:1px solid var(--line);color:var(--muted)}
+.meta{font-family:var(--display);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.76rem;color:var(--muted)}
+.scene{margin:6px 0 0;font-style:italic;color:var(--muted)}
+
+.tablet{background:var(--surface);border:1px solid var(--line);border-top:4px double var(--red);border-radius:6px 6px 10px 10px;padding:18px;margin-top:12px}
+
+.annotate-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.annotate-label{font-family:var(--display);font-weight:600;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;font-family:var(--display);font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;line-height:1}
+.swatch[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.swatch-nom{background:var(--c-nom-line)}
+.swatch-voc{background:var(--c-voc-line)}
+.swatch-acc{background:var(--c-acc-line)}
+.swatch-gen{background:var(--c-gen-line)}
+.swatch-dat{background:var(--c-dat-line)}
+.swatch-abl{background:var(--c-abl-line)}
+.swatch.frame-tool{border-radius:6px;background:var(--field);color:var(--ink);border:2px solid var(--ink)}
+.swatch.erase-tool{border-radius:6px;background:var(--field);color:var(--muted);border:2px solid var(--line)}
+.swatch.bracket-tool{border-radius:6px;background:var(--field);color:var(--ink);border:2px solid var(--muted);font-family:var(--display);font-size:1rem}
+.bracket{font-family:var(--display);font-weight:700;color:var(--muted);padding:0 1px}
+
+.sentence-flow{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:14px;row-gap:14px;margin:0}
+.word-unit{display:flex;flex-direction:column;align-items:flex-start;max-width:11rem}
+.word-text{display:inline-flex;align-items:baseline}
+.word-core{background:none;border:2px solid transparent;cursor:pointer;padding:1px 4px;margin:-1px -4px;border-radius:5px;font-family:var(--display);font-weight:600;font-size:clamp(1.15rem,1rem + .6vw,1.4rem);white-space:nowrap;line-height:1.3;letter-spacing:.01em;color:inherit}
+.word-core:hover{background:var(--field)}
+.word-core.case-nom{background:var(--c-nom-bg);box-shadow:inset 0 -3px 0 0 var(--c-nom-line)}
+.word-core.case-voc{background:var(--c-voc-bg);box-shadow:inset 0 -3px 0 0 var(--c-voc-line)}
+.word-core.case-acc{background:var(--c-acc-bg);box-shadow:inset 0 -3px 0 0 var(--c-acc-line)}
+.word-core.case-gen{background:var(--c-gen-bg);box-shadow:inset 0 -3px 0 0 var(--c-gen-line)}
+.word-core.case-dat{background:var(--c-dat-bg);box-shadow:inset 0 -3px 0 0 var(--c-dat-line)}
+.word-core.case-abl{background:var(--c-abl-bg);box-shadow:inset 0 -3px 0 0 var(--c-abl-line)}
+.word-core.framed{border:2px solid var(--ink)}
+.note-mark{background:none;border:none;cursor:pointer;padding:0 .1rem;font-family:var(--body);font-weight:800;color:var(--red);vertical-align:super;font-size:.6em;line-height:0}
+.note-mark:hover{filter:brightness(1.2)}
+.note-mark.bought{color:var(--good)}
+.note-mark.free{cursor:default;color:var(--muted)}
+
+.chip-row{display:flex;gap:5px;margin-top:5px}
+.chip{width:22px;height:22px;border-radius:50%;border:1px solid var(--bronze);background:var(--field);color:var(--bronze);font-family:var(--display);font-size:.72rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.chip:hover:not(:disabled){background:var(--bronze-wash)}
+.chip:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line);color:var(--muted)}
+.chip.bought{background:var(--good-wash);border-color:var(--good);color:var(--good);cursor:default}
+
+.reveal-row{display:flex;flex-direction:column;gap:4px;margin-top:5px;width:100%}
+.reveal-tag{font-size:.74rem;line-height:1.3;padding:3px 7px;border-radius:6px;white-space:normal}
+.reveal-tag.g{background:var(--bronze-wash);color:var(--bronze)}
+.reveal-tag.v{background:var(--good-wash);color:var(--good)}
+.reveal-tag.v.given{background:none;border:1px dashed var(--line);color:var(--muted)}
+.reward-badge{font-size:.72rem;font-weight:700;color:var(--good);margin-top:4px}
+
+.aide{margin:14px 0 0;padding:10px 12px;border-left:4px solid var(--red);background:var(--field);border-radius:0 8px 8px 0}
+.aide small{display:block;font-weight:700;color:var(--red);letter-spacing:.06em;text-transform:uppercase;font-size:.7rem;font-family:var(--display)}
+.aide-empty{margin:14px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:.9rem;font-style:italic}
+.note-item + .note-item{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.note-item b{color:var(--red);font-family:var(--display);margin-right:4px}
+.note-flash{animation:flash 1s ease}
+@keyframes flash{0%{background:var(--bronze-wash)}100%{background:transparent}}
+
+.vocab-box{margin-top:14px}
+.vocab-box h2{font-size:.95rem;margin-bottom:8px}
+.vocab-item{padding:4px 0;font-size:.92rem;border-top:1px dashed var(--line)}
+.vocab-item:first-of-type{border-top:none}
+.vocab-lemma{font-family:var(--display)}
+
+.field{display:block;margin-top:14px}
+.field span{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+textarea{width:100%;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--field);resize:vertical}
+
+.ref-box{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--good-wash);border:1px solid var(--good);font-style:italic}
+.ref-box .tag{display:block;font-style:normal;font-family:var(--display);font-size:.72rem;letter-spacing:.07em;color:var(--good);margin-bottom:4px;text-transform:uppercase}
+
+.nav-row{display:flex;justify-content:space-between;margin-top:16px;gap:10px}
+
+.hero{display:flex;gap:20px;align-items:flex-end;justify-content:space-between}
+.fig{width:140px;flex:none;height:auto;overflow:visible}
+.fig-figure{animation:fig-bob 3.6s ease-in-out infinite alternate;transform-origin:120px 200px}
+.fig-pouch{animation:fig-swing 2.6s ease-in-out infinite alternate;transform-origin:63px 205px}
+.fig-scroll{animation:fig-scroll-sway 3.1s ease-in-out infinite alternate;transform-origin:188px 170px}
+@keyframes fig-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes fig-swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes fig-scroll-sway{from{transform:rotate(11deg)}to{transform:rotate(17deg)}}
+.fig-laurel{animation:fig-laurel-sway 2.6s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes fig-laurel-sway{from{transform:rotate(14deg)}to{transform:rotate(22deg)}}
+.fig-smoke{animation:fig-smoke-rise 4.2s ease-in-out infinite}
+@keyframes fig-smoke-rise{0%{opacity:.15;transform:translateY(6px)}50%{opacity:.6;transform:translateY(-4px)}100%{opacity:.15;transform:translateY(6px)}}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
+.rules{margin-top:10px;padding-left:20px}
+.rules li{margin-bottom:8px}
+
+.text-cards{display:grid;gap:12px;margin-top:10px;text-align:left}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}
+.home-col{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center}
+.home-col-fig{display:flex;justify-content:center}
+.home-col-fig .fig{width:110px}
+.home-col h2{margin-top:8px}
+@media (max-width:680px){.home-grid{grid-template-columns:1fr}}
+.text-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer}
+.text-card:hover{border-color:var(--red)}
+.text-card-titre{font-family:var(--display);font-weight:700;font-size:1.1rem}
+.text-card-auteur{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+
+.summary .big{font-family:var(--display);font-weight:700;font-size:2.5rem;color:var(--bronze);font-variant-numeric:tabular-nums;margin:8px 0 0}
+.summary .rank{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--red);margin-top:2px;text-wrap:balance}
+.final-list{list-style:none;margin:0;padding:0}
+.final-list li{padding:12px 0;border-top:1px solid var(--line)}
+.final-list .lat{font-family:var(--display);font-weight:600;font-size:1.05rem}
+.final-list .ans{margin-top:3px;color:var(--muted);font-style:italic}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:4px 6px 0 0}
+.recap{font-size:.85rem;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.copied{margin-top:8px}
+
+.scroll-x{overflow-x:auto}
+[hidden]{display:none!important}
+@media (max-width:480px){.word-core{font-size:1.1rem}.fig{width:100px}.hero{flex-direction:column-reverse;align-items:flex-start}}
+</style>
+
+<header class="bar"><div class="bar-in">
+  <div class="brand" id="brandName"></div>
+  <div class="purse-wrap">
+    <button class="btn quiet" id="homeBtn" type="button">Retour à l'accueil</button>
+    <div class="purse" id="purse" role="status">
+      <svg id="purseIcon" class="purse-icon" viewBox="40 193 44 60" aria-hidden="true">
+        <circle cx="63" cy="199" r="7.5" fill="#E0AE84"/>
+        <path d="M63 205 Q46 214 47 232 Q48 247 63 248 Q78 247 79 232 Q80 214 63 205 Z" fill="#8A5A2B"/>
+        <path d="M54 207 Q63 214 72 207 L70 212 Q63 217 56 212 Z" fill="#6B4423"/>
+        <text x="63" y="237" text-anchor="middle" font-family="Josefin Sans,Trebuchet MS,Arial,sans-serif" font-size="12" font-weight="700" fill="#F3D98B">HS</text>
+      </svg>
+      <div id="coinRow" class="coin-row" aria-hidden="true"></div>
+      <span id="purseText"></span>
+    </div>
+  </div>
+</div></header>
+
+<main id="app"></main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ ZONE MODIFIABLE PAR L'ENSEIGNANT ============
+     Ce jeu est un moteur générique : le joueur doit prouver, texte latin après
+     texte latin, qu'il peut succéder à PROTAGONISTE, vieux scribe du Forum qui
+     prend sa retraite. Pour ajouter ou changer un texte, on ne touche qu'à cette zone
+     (jusqu'à « FIN DE LA ZONE MODIFIABLE ») : PROTAGONISTE, les tarifs, et le
+     tableau TEXTES. Le reste du script (moteur de jeu, palette de couleurs,
+     export, etc.) n'a pas besoin d'être modifié. Avec plusieurs entrées dans
+     TEXTES, une page de choix de texte apparaît automatiquement au lancement.
+
+     TEXTES : un texte latin par entrée :
+       id     : identifiant court, sans espaces (sert à la sauvegarde locale)
+       niveau : le niveau scolaire visé (ex. "6e", "5e", "4e", "3e") — sert à trier
+                et étiqueter les textes sur la page de choix
+       titre  : le titre affiché du texte
+       teaser : une ou deux phrases de présentation (pour la page de choix)
+       priceMult : multiplicateur appliqué aux prix G, V et aide de syntaxe
+                (facultatif, 1 par défaut) — ex. 2 pour un texte plus difficile
+                où chaque indice coûte le double. Ne s'applique jamais à
+                REF_PRICE (la révélation de la traduction garde son prix normal).
+       freeNotes : booléen facultatif — quand true, les notes (voir plus bas)
+                ne sont plus des aides de syntaxe payantes : le chiffre en
+                exposant n'est plus cliquable, et le texte de la note s'affiche
+                directement sous la phrase, gratuitement. À utiliser pour de
+                vraies notes explicatives (historiques, lexicales, de
+                construction) que l'élève n'a de toute façon pas les moyens de
+                deviner — et non pour des aides à la traduction.
+       rareVocabBox : booléen facultatif — quand true, en parcours Tiro, tous
+                les mots marqués rare (voir w() plus bas) ont leur sens affiché
+                gratuitement (sans pastille V) dans l'encadré « Vocabulaire »
+                sous la phrase, comme pour les mots donnés en grec. En Peritus,
+                ces mots redeviennent payants comme les autres.
+       sentences : une entrée par phrase du texte latin. Pour chaque entrée :
+         words : liste des mots, dans l'ordre, via w(forme, ponctuation, classe,
+                 rare?, homonyme?, grammaire, sens, donné?) — classe ∈ "nom"|"adj"|
+                 "verbe"|"invariable"|"article" (grec uniquement) ; rare/homonyme
+                 sont des booléens qui influent sur le prix (voir priceG/priceV) ;
+                 grammaire doit contenir le nom du cas en français (nominatif/
+                 vocatif/accusatif/génitif/datif/ablatif) pour que la coloration
+                 automatique fonctionne, et rester bref pour les classes "adverbe"
+                 et "conjonction" (pas de sous-catégorie du type « de temps »,
+                 « de coordination », etc. — seules les prépositions gardent leur
+                 régime, ex. "préposition + ablatif"). Tous les mots doivent avoir
+                 un indice G et V, y compris prépositions et conjonctions (classe
+                 "invariable") — skip(forme, ponct.) ne sert plus qu'à la
+                 ponctuation isolée, s'il y en avait une.
+                 sens (paramètre meaning) : toujours au format dictionnaire, jamais
+                 la traduction contextuelle du mot tel qu'il apparaît dans la
+                 phrase. Nom : nominatif, terminaison du génitif (ou génitif
+                 complet si le radical change), genre abrégé (m./f./n., ou article
+                 ὁ/ἡ/τό entre parenthèses pour le grec), deux-points, sens
+                 (ex. "mensa, -ae, f. : table" ; "ἀρχή, -ῆς (ἡ) : pouvoir").
+                 Verbe : temps primitifs latins (1ʳᵉ pers. sg. présent, infinitif,
+                 parfait, supin — ou les parties attestées pour un verbe irrégulier/
+                 déponent/défectif) pour le latin, 1ʳᵉ pers. sg. présent pour le
+                 grec, puis deux-points et le sens donné à l'infinitif français,
+                 jamais conjugué (ex. "habeo, habere, habui, habitum : avoir" ;
+                 "λαμβάνω : prendre"). Adjectif : les trois genres au nominatif
+                 singulier (ex. "bonus, -a, -um" / "καλός, -ή, -όν"), ou la forme
+                 figée pertinente (comparatif, invariable…), puis le sens. Classe
+                 "invariable" (et "article") : le mot ne se décline/conjugue pas,
+                 le sens reste une traduction directe, sans ce formatage.
+                 Le dernier paramètre, donné (booléen, facultatif), affiche ce
+                 sens (déjà au format dictionnaire) en clair sous le mot sans
+                 pastille V à acheter — en grec, pour les classes "nom"/"adj"/
+                 "verbe", il s'affiche plutôt dans un encadré « Vocabulaire » sous
+                 la phrase ; les classes "invariable" restent affichées en clair
+                 sous le mot ; la classe "article" n'affiche jamais de sens, ni en
+                 clair ni dans l'encadré (ni même de pastille V — seul G reste
+                 disponible, pour le repérage du cas).
+         notes : aides de syntaxe, { after: index du mot après lequel placer le
+                 chiffre, text: l'aide — jamais une traduction, seulement des
+                 rapports grammaticaux (sujet/verbe, COD, complément du nom…) ;
+                 sauf si freeNotes est activé pour le texte (voir plus haut),
+                 auquel cas text peut être une vraie note explicative, et num
+                 (entier, facultatif) fixe le numéro affiché — utile quand la
+                 même note doit réapparaître à l'identique à plusieurs endroits
+                 du texte (numérotation continue d'un manuel) ; par défaut,
+                 sans freeNotes ni num, le numéro affiché reste l'indice local
+                 (position + 1) dans le tableau notes de la phrase }
+         ref   : la traduction de référence complète de la phrase. */
+
+  var PROTAGONISTE = "Quintus";
+  var GAME_TITLE = "Deviens Scribe à la Place de " + PROTAGONISTE;
+
+  var MODES = [
+    { id:"tiro", nom:"Tiro", sous_titre:"L'apprenti", desc:"Le vocabulaire du manuel t'est donné directement sous les mots concernés. Pour les autres mots, à toi de trouver leur sens par toi-même, ou de payer pour le connaître." },
+    { id:"peritus", nom:"Peritus", sous_titre:"Le scribe expérimenté", desc:"Aucun vocabulaire n'est donné : pour chaque mot, sans exception, à toi de trouver son sens par toi-même, ou de payer pour le connaître. Le vrai défi." }
+  ];
+
+  var SYNTAX_PRICE = 3.5;
+  var REF_PRICE = 20;
+  var START_BUDGET = 100;
+
+  function fmt(n){
+    var r = Math.round(n*10)/10;
+    return (r % 1 === 0) ? String(r) : String(r).replace(".", ",");
+  }
+  function roundHalf(x){ return Math.round(x*2)/2; }
+
+  function w(core, punct, cls, rare, hom, grammar, meaning, given){
+    return { core:core, punct:punct||"", cls:cls, rare:!!rare, hom:!!hom, grammar:grammar, meaning:meaning, given:!!given };
+  }
+  function skip(core, punct){ return { core:core, punct:punct||"", cls:null }; }
+
+  function priceG(word){
+    var freqMult = word.rare ? 0.6 : 1.4;
+    if(word.cls==="nom" || word.cls==="adj"){
+      var homMult = word.hom ? 0.75 : 1.25;
+      return roundHalf(2 * freqMult * homMult * PRICE_MULT);
+    }
+    return roundHalf(2 * freqMult * PRICE_MULT);
+  }
+  function priceV(word){
+    var freqMult = word.rare ? 0.6 : 1.4;
+    return roundHalf(2.5 * freqMult * PRICE_MULT);
+  }
+  function syntaxPrice(){
+    return roundHalf(SYNTAX_PRICE * PRICE_MULT);
+  }
+
+  var TEXTES = [
+  {
+    id: "britannicus",
+    auteur: "d'après Tacite",
+    niveau: "3e",
+    titre: "La mort de Britannicus",
+    teaser: "Un repas à la table des jeunes nobles, sous l'empereur Claude. Britannicus, son fils, est entouré de serviteurs — et d'un danger qu'il ne voit pas venir.",
+    sentences: [
+    {
+      words: [
+        w("Mos","","nom",false,false,"nominatif singulier masculin","mos, moris, m. : coutume, habitude"),
+        w("habebatur","","verbe",false,false,"indicatif imparfait passif, 3ᵉ pers. du singulier","habeo, habere, habui, habitum : avoir, considérer, tenir"),
+        w("pueros","","nom",false,false,"accusatif pluriel masculin (sujet de l'infinitive)","puer, -i, m. : enfant, garçon"),
+        w("principum","","nom",false,false,"génitif pluriel masculin","princeps, principis, m. : prince, chef"),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, à, sur"),
+        w("mensa","","nom",false,true,"ablatif singulier féminin","mensa, -ae, f. : table"),
+        w("parciore","","adj",true,false,"ablatif singulier féminin, comparatif","parcus, -a, -um (comparatif : parcior, parcius) : frugal, sobre"),
+        w("edere",".","verbe",false,false,"infinitif présent","edo, edere, edi, esum : manger")
+      ],
+      notes: [
+        { after:1, text:"mos habebatur introduit une proposition infinitive : pueros est le sujet à l'accusatif, edere l'infinitif qui le complète." },
+        { after:5, text:"mensa est régi par la préposition in : les deux mots forment ensemble un complément de lieu." }
+      ],
+      ref:"C'était la coutume que les enfants des princes mangent à une table plus frugale."
+    },
+    {
+      words: [
+        w("Illic","","invariable",true,false,"adverbe","là, à cet endroit"),
+        w("Britannicus","","nom",true,false,"nominatif singulier masculin","Britannicus, -i, m. : Britannicus, fils de l'empereur Claude"),
+        w("cum","","invariable",false,false,"préposition + ablatif","avec"),
+        w("ceteris","","adj",false,true,"ablatif pluriel","ceteri, -ae, -a : les autres, le reste de"),
+        w("juvenibus","","nom",false,true,"ablatif pluriel masculin","juvenis, -is, m. : jeune homme"),
+        w("nobilitatis","","nom",true,false,"génitif singulier féminin","nobilitas, nobilitatis, f. : noblesse"),
+        w("edebat",".","verbe",false,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","edo, edere, edi, esum : manger")
+      ],
+      notes: [
+        { after:4, text:"cum régit l'ablatif : cum ceteris juvenibus forme un complément d'accompagnement du verbe edebat." },
+        { after:5, text:"nobilitatis, au génitif, complète juvenibus (complément du nom)." }
+      ],
+      ref:"Là, Britannicus mangeait avec les autres jeunes gens de la noblesse."
+    },
+    {
+      words: [
+        w("Minister","","nom",false,false,"nominatif singulier masculin","minister, -tri, m. : serviteur, intendant"),
+        w("fidelissimus","","adj",true,false,"nominatif singulier masculin, superlatif","fidelis, -e (superlatif : fidelissimus) : fidèle"),
+        w("sceleris","","nom",false,false,"génitif singulier neutre","scelus, sceleris, n. : crime"),
+        w("metu","","nom",true,false,"ablatif singulier masculin","metus, -us, m. : peur, crainte"),
+        w("omnes","","adj",false,true,"accusatif pluriel","omnis, -e : tout"),
+        w("cibos","","nom",false,false,"accusatif pluriel masculin","cibus, -i, m. : nourriture, aliment"),
+        w("potionesque","","nom",true,true,"accusatif pluriel féminin ; -que = « et »","potio, potionis, f. : boisson"),
+        w("pueri","","nom",false,true,"génitif singulier masculin","puer, -i, m. : enfant, garçon"),
+        w("gustabat",".","verbe",true,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","gusto, gustare, gustavi, gustatum : goûter")
+      ],
+      notes: [
+        { after:3, text:"sceleris, au génitif, complète metu (ablatif de cause) : les deux mots se complètent sans préposition." },
+        { after:6, text:"omnes s'accorde à la fois avec cibos et potiones : deux COD coordonnés par -que." },
+        { after:7, text:"pueri, au génitif, complète à la fois cibos et potiones." }
+      ],
+      ref:"Le serviteur, très fidèle, par peur d'un crime, goûtait tous les aliments et les boissons de l'enfant."
+    },
+    {
+      words: [
+        w("Ancilla","","nom",false,true,"nominatif singulier féminin","ancilla, -ae, f. : servante"),
+        w("potionem","","nom",true,false,"accusatif singulier féminin","potio, potionis, f. : boisson"),
+        w("adhuc","","invariable",true,false,"adverbe","encore, jusque-là"),
+        w("innoxiam","","adj",true,false,"accusatif singulier féminin","innoxius, -a, -um : inoffensif, innocent"),
+        w("et","","invariable",false,false,"conjonction","et"),
+        w("jam","","invariable",false,false,"adverbe","déjà"),
+        w("gustatam","","verbe",true,false,"participe parfait passif, accusatif singulier féminin","gusto, gustare, gustavi, gustatum : goûter"),
+        w("Britannico","","nom",true,false,"datif singulier masculin","Britannicus, -i, m. : Britannicus, fils de l'empereur Claude"),
+        w("tradidit",".","verbe",false,false,"indicatif parfait actif, 3ᵉ pers. du singulier","trado, tradere, tradidi, traditum : remettre, livrer, raconter")
+      ],
+      notes: [
+        { after:6, text:"innoxiam et gustatam sont deux épithètes coordonnées par et, toutes deux accordées avec potionem." },
+        { after:7, text:"Britannico, au datif, est le complément d'attribution (COI) du verbe tradidit." }
+      ],
+      ref:"La servante remit à Britannicus la boisson, encore inoffensive et déjà goûtée."
+    },
+    {
+      words: [
+        w("Tum","","invariable",false,false,"adverbe","alors, ensuite"),
+        w("servus","","nom",false,false,"nominatif singulier masculin","servus, -i, m. : esclave"),
+        w("venenum","","nom",false,true,"accusatif singulier neutre","venenum, -i, n. : poison"),
+        w("ad","","invariable",false,false,"préposition + accusatif","vers, à"),
+        w("frigidam","","adj",false,false,"accusatif singulier féminin","frigidus, -a, -um : froid"),
+        w("aquam","","nom",false,false,"accusatif singulier féminin","aqua, -ae, f. : eau"),
+        w("addidit","","verbe",true,false,"indicatif parfait actif, 3ᵉ pers. du singulier","addo, addere, addidi, additum : ajouter"),
+        w("deinde","","invariable",false,false,"adverbe","puis, ensuite"),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, à, sur"),
+        w("poculo","","nom",true,true,"ablatif singulier neutre","poculum, -i, n. : coupe, gobelet"),
+        w("fundit",".","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier (présent de narration)","fundo, fundere, fudi, fusum : verser")
+      ],
+      notes: [
+        { after:6, text:"servus est le sujet commun de addidit ET de fundit." },
+        { after:9, text:"fundit est au présent de narration : traduis-le comme un passé, en cohérence avec addidit." }
+      ],
+      ref:"Alors l'esclave ajouta du poison à l'eau froide, puis le versa dans la coupe."
+    },
+    {
+      words: [
+        w("Traditur","","verbe",false,false,"indicatif présent passif, 3ᵉ pers. du singulier (+ infinitive)","trado, tradere, tradidi, traditum : remettre, livrer, raconter"),
+        w("Britannicum","","nom",true,false,"accusatif singulier masculin","Britannicus, -i, m. : Britannicus, fils de l'empereur Claude"),
+        w("veneni","","nom",false,false,"génitif singulier neutre","venenum, -i, n. : poison"),
+        w("velocitate","","nom",true,false,"ablatif singulier féminin","velocitas, velocitatis, f. : rapidité"),
+        w("vocem","","nom",false,false,"accusatif singulier féminin","vox, vocis, f. : voix"),
+        w("pariter","","invariable",true,false,"adverbe","également, en même temps"),
+        w("et","","invariable",false,false,"conjonction","et"),
+        w("spiritum","","nom",false,false,"accusatif singulier masculin","spiritus, -us, m. : souffle, vie"),
+        w("perdidisse",".","verbe",true,false,"infinitif parfait","perdo, perdere, perdidi, perditum : perdre")
+      ],
+      notes: [
+        { after:1, text:"Traditur introduit une proposition infinitive : Britannicum est le sujet à l'accusatif, perdidisse l'infinitif qui le complète." },
+        { after:8, text:"vocem et spiritum, coordonnés par pariter et, sont tous deux compléments d'objet direct de perdidisse." }
+      ],
+      ref:"On rapporte que Britannicus perdit à la fois la voix et le souffle, à cause de la rapidité du poison."
+    }
+    ]
+  },
+  {
+    id: "satiricon-banquet",
+    auteur: "d'après Pétrone",
+    niveau: "4e",
+    titre: "Bienvenue au banquet !",
+    teaser: "Un riche Romain a invité ses amis à dîner. Un invité raconte le festin — d'après Pétrone, Le Satiricon, XXXVI.",
+    sentences: [
+    {
+      words: [
+        w("Aegyptus","","adj",true,false,"nominatif singulier masculin (épithète de servus)","Aegyptius, -a, -um : égyptien",true),
+        w("servus","","nom",false,false,"nominatif singulier masculin","servus, -i, m. : esclave"),
+        w("panem","","nom",false,false,"accusatif singulier masculin","panis, -is, m. : pain",true),
+        w("convivis","","nom",true,true,"datif pluriel","conviva, -ae, m. et f. : convive"),
+        w("dat",".","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","do, dare, dedi, datum : donner",true)
+      ],
+      notes: [
+        { after:1, text:"Aegyptus est un adjectif qui s'accorde avec servus (même cas, genre, nombre)." },
+        { after:3, text:"convivis, au datif, est le complément d'attribution (COI) du verbe dat." }
+      ],
+      ref:"L'esclave égyptien donne le pain aux convives."
+    },
+    {
+      words: [
+        w("Quattuor","","invariable",true,false,"adjectif numéral invariable","quatre",true),
+        w("servi","","nom",false,true,"nominatif pluriel masculin","servus, -i, m. : esclave"),
+        w("repositorium","","nom",true,true,"accusatif singulier neutre","repositorium, -i, n. : plat, plateau",true),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, à, sur"),
+        w("mensa","","nom",false,true,"ablatif singulier féminin","mensa, -ae, f. : table"),
+        w("ponunt",".","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du pluriel","pono, ponere, posui, positum : poser, placer",true)
+      ],
+      notes: [
+        { after:1, text:"servi est nominatif pluriel, sujet de ponunt (ne pas confondre avec un génitif singulier, de même forme)." },
+        { after:4, text:"mensa dépend de la préposition in : complément de lieu." }
+      ],
+      ref:"Quatre esclaves posent le plat sur la table."
+    },
+    {
+      words: [
+        w("Inter","","invariable",true,false,"préposition + accusatif","entre, parmi, au milieu de"),
+        w("repositorium","","nom",true,true,"accusatif singulier neutre","repositorium, -i, n. : plat, plateau",true),
+        w("pisces","","nom",false,true,"accusatif pluriel masculin","piscis, -is, m. : poisson",true),
+        w("viventes","","adj",true,true,"participe présent, accusatif pluriel","vivo, vivere, vixi, victum : vivre",true),
+        w("videmus",".","verbe",false,false,"indicatif présent actif, 1re pers. du pluriel","video, videre, vidi, visum : voir",true)
+      ],
+      notes: [
+        { after:1, text:"inter régit l'accusatif : inter repositorium est un complément de lieu." },
+        { after:3, text:"viventes, participe présent, s'accorde avec pisces et le qualifie." }
+      ],
+      ref:"Au milieu du plat, nous voyons des poissons vivants."
+    },
+    {
+      words: [
+        w("Cum","","invariable",false,false,"préposition + ablatif","avec",true),
+        w("calidis","","adj",false,true,"ablatif pluriel neutre","calidus, -a, -um : chaud",true),
+        w("ovis","","nom",false,true,"ablatif pluriel neutre","ovum, -i, n. : oeuf"),
+        w("frigidam","","adj",false,false,"accusatif singulier féminin","frigidus, -a, -um : froid",true),
+        w("scriblitam","","nom",true,false,"accusatif singulier féminin","scriblita, -ae, f. : tarte, gâteau",true),
+        w("edimus",".","verbe",false,false,"indicatif présent actif, 1re pers. du pluriel","edo, edere, edi, esum : manger")
+      ],
+      notes: [
+        { after:2, text:"cum régit l'ablatif : cum calidis ovis est un complément d'accompagnement." },
+        { after:4, text:"frigidam s'accorde avec scriblitam (épithète), COD d'edimus." }
+      ],
+      ref:"Avec des œufs chauds, nous mangeons une tarte froide."
+    },
+    {
+      words: [
+        w("Servus","","nom",false,false,"nominatif singulier masculin","servus, -i, m. : esclave"),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, à, sur"),
+        w("mensa","","nom",false,true,"ablatif singulier féminin","mensa, -ae, f. : table"),
+        w("mala","","nom",true,true,"accusatif pluriel neutre","malum, -i, n. : pomme",true),
+        w("ponit",".","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","pono, ponere, posui, positum : poser, placer",true)
+      ],
+      notes: [
+        { after:2, text:"mensa dépend de la préposition in : complément de lieu." },
+        { after:3, text:"mala est le COD de ponit." }
+      ],
+      ref:"L'esclave pose des pommes sur la table."
+    },
+    {
+      words: [
+        w("In","","invariable",false,false,"préposition + ablatif","(avec summo : « pour finir »)",true),
+        w("summo",",","nom",true,true,"ablatif singulier neutre","summus, -a, -um : le plus haut (ici substantivé : le dernier service)",true),
+        w("egregium","","adj",true,false,"accusatif singulier masculin","egregius, -a, -um : excellent, remarquable",true),
+        w("caseum","","nom",true,false,"accusatif singulier masculin","caseus, -i, m. : fromage",true),
+        w("gustamus",".","verbe",false,false,"indicatif présent actif, 1re pers. du pluriel","gusto, gustare, gustavi, gustatum : goûter",true)
+      ],
+      notes: [
+        { after:1, text:"in summo est une expression figée : summo, substantivé, est à l'ablatif neutre." },
+        { after:3, text:"egregium s'accorde avec caseum, COD de gustamus." }
+      ],
+      ref:"Pour finir, nous goûtons un excellent fromage."
+    }
+    ]
+  },
+  {
+    id: "uxellodunum",
+    auteur: "César",
+    niveau: "L2",
+    priceMult: 2,
+    titre: "César prive d'eau les assiégés d'Uxellodunum",
+    teaser: "César, De bello Gallico, VIII, 40. Aucun vocabulaire n'est donné à ce niveau, et tous les indices coûtent le double — sauf la révélation de la traduction. Pense à placer des crochets autour de chaque proposition.",
+    sentences: [
+    {
+      words: [
+        w("Cum","","invariable",false,false,"conjonction","comme, puisque"),
+        w("contra","","invariable",false,false,"préposition + accusatif","contre"),
+        w("exspectationem","","nom",true,false,"accusatif singulier féminin","exspectatio, exspectationis, f. : attente"),
+        w("omnium","","adj",false,false,"génitif pluriel","omnis, -e : tout"),
+        w("Caesar","","nom",true,false,"nominatif singulier masculin","Caesar, Caesaris, m. : César"),
+        w("Uxellodunum","","nom",true,true,"accusatif singulier neutre (nom de ville, COD de venisset)","Uxellodunum, -i, n. : Uxellodunum"),
+        w("venisset","","verbe",false,false,"subjonctif plus-que-parfait, 3ᵉ pers. du singulier","venio, venire, veni, ventum : venir"),
+        w("oppidumque","","nom",false,true,"accusatif singulier neutre ; -que = « et »","oppidum, -i, n. : ville (fortifiée)"),
+        w("operibus","","nom",true,true,"ablatif pluriel neutre","opus, operis, n. : travail, ouvrage"),
+        w("clausum","","verbe",false,false,"participe parfait passif, accusatif singulier neutre","claudo, claudere, clausi, clausum : fermer"),
+        w("animadverteret","","verbe",true,false,"subjonctif imparfait, 3ᵉ pers. du singulier","animadverto, animadvertere, animadverti, animadversum : remarquer"),
+        w("neque","","invariable",false,false,"conjonction","et... ne... pas"),
+        w("ab","","invariable",false,false,"préposition + ablatif","loin de, hors de"),
+        w("oppugnatione","","nom",true,false,"ablatif singulier féminin","oppugnatio, oppugnationis, f. : attaque, siège"),
+        w("recedi","","verbe",true,false,"infinitif présent passif (impersonnel)","recedo, recedere, recessi, recessum : se retirer, reculer"),
+        w("videret","","verbe",false,false,"subjonctif imparfait, 3ᵉ pers. du singulier","video, videre, vidi, visum : voir"),
+        w("ulla","","adj",false,true,"ablatif singulier féminin","ullus, -a, -um : aucun, quelque"),
+        w("condicione","","nom",true,false,"ablatif singulier féminin","condicio, condicionis, f. : condition"),
+        w("posse","","verbe",false,false,"infinitif présent","possum, posse, potui : pouvoir"),
+        w("magna","","adj",false,true,"ablatif singulier féminin","magnus, -a, -um : grand"),
+        w("autem","","invariable",false,false,"conjonction","or, par ailleurs"),
+        w("copia","","nom",false,true,"ablatif singulier féminin","copia, -ae, f. : quantité, abondance"),
+        w("frumenti","","nom",true,false,"génitif singulier neutre","frumentum, -i, n. : blé"),
+        w("abundare","","verbe",true,false,"infinitif présent","abundo, abundare, abundavi, abundatum : abonder"),
+        w("oppidanos","","nom",true,false,"accusatif pluriel masculin (sujet de l'infinitive abundare)","oppidanus, -i, m. : habitant de la ville"),
+        w("ex","","invariable",false,false,"préposition + ablatif","de, d'après"),
+        w("perfugis","","nom",true,true,"ablatif pluriel masculin","perfuga, -ae, m. : transfuge, déserteur"),
+        w("cognosset","","verbe",true,false,"subjonctif plus-que-parfait, 3ᵉ pers. du singulier (= cognovisset)","cognosco, cognoscere, cognovi, cognitum : apprendre, connaître"),
+        w("aqua","","nom",false,true,"ablatif singulier féminin","aqua, -ae, f. : eau"),
+        w("prohibere","","verbe",true,false,"infinitif présent","prohibeo, prohibere, prohibui, prohibitum : empêcher, priver"),
+        w("hostem","","nom",false,false,"accusatif singulier masculin","hostis, -is, m. : ennemi"),
+        w("temptare","","verbe",false,false,"infinitif présent","tempto, temptare, temptavi, temptatum : tenter, essayer"),
+        w("coepit",".","verbe",true,false,"indicatif parfait actif, 3ᵉ pers. du singulier (verbe défectif)","coepi, coepisse, coeptum : commencer")
+      ],
+      notes: [
+        { after:6, text:"Cum introduit une longue subordonnée au subjonctif : Caesar en est le sujet, venisset le premier des verbes coordonnés (animadverteret, videret, cognosset) qui suivent." },
+        { after:18, text:"neque... videret... posse : recedi posse (infinitif passif + infinitif) est ce que videret ne permet pas d'envisager." },
+        { after:32, text:"La subordonnée en cum s'arrête juste avant la virgule, à cognosset : coepit ouvre la proposition principale, avec deux infinitifs enchâssés, prohibere et temptare." }
+      ],
+      ref:"Comme, contre l'attente générale, César était arrivé à Uxellodunum et avait remarqué que la ville était fermée par des travaux de siège, qu'on ne pouvait absolument pas renoncer au siège, et qu'il avait appris des transfuges que les habitants regorgeaient de blé, il commença à tenter de priver l'ennemi d'eau."
+    },
+    {
+      words: [
+        w("Flumen","","nom",false,true,"nominatif singulier neutre","flumen, fluminis, n. : fleuve, rivière"),
+        w("infimam","","adj",true,false,"accusatif singulier féminin","infimus, -a, -um (superlatif de inferus) : le plus bas"),
+        w("vallem","","nom",false,false,"accusatif singulier féminin","vallis, -is, f. : vallée"),
+        w("dividebat",",","verbe",true,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","divido, dividere, divisi, divisum : diviser, séparer"),
+        w("quae","","adj",false,true,"nominatif singulier féminin (pronom relatif, antécédent : vallem)","qui, quae, quod : qui, que, lequel"),
+        w("totum","","adj",false,false,"accusatif singulier masculin","totus, -a, -um : tout entier"),
+        w("paene","","invariable",true,false,"adverbe","presque"),
+        w("montem","","nom",false,false,"accusatif singulier masculin","mons, montis, m. : montagne"),
+        w("cingebat",",","verbe",true,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","cingo, cingere, cinxi, cinctum : entourer, ceindre"),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, sur"),
+        w("quo","","adj",false,false,"ablatif singulier masculin (pronom relatif, antécédent : montem)","qui, quae, quod : qui, que, lequel"),
+        w("positum","","verbe",true,false,"participe parfait passif, nominatif singulier neutre","pono, ponere, posui, positum : poser, placer, situer"),
+        w("erat","","verbe",false,false,"indicatif imparfait, 3ᵉ pers. du singulier (sum, esse — auxiliaire du passif)","sum, esse, fui : être"),
+        w("praeruptum","","adj",true,true,"nominatif singulier neutre","praeruptus, -a, -um : escarpé, abrupt"),
+        w("undique","","invariable",true,false,"adverbe","de tous côtés"),
+        w("oppidum","","nom",false,true,"nominatif singulier neutre (sujet)","oppidum, -i, n. : ville (fortifiée)"),
+        w("Uxellodunum",".","nom",true,true,"nominatif singulier neutre (apposé à oppidum)","Uxellodunum, -i, n. : Uxellodunum")
+      ],
+      notes: [
+        { after:3, text:"Flumen... dividebat forme la proposition principale ; quae, qui suit, introduit une relative (antécédent : vallem)." },
+        { after:8, text:"in quo introduit une deuxième relative, dont l'antécédent est montem." },
+        { after:12, text:"positum erat est un plus-que-parfait passif (pono) : positum s'accorde avec oppidum, sujet de erat." }
+      ],
+      ref:"Un fleuve divisait le fond de la vallée, laquelle entourait presque toute la montagne sur laquelle était située la ville forte d'Uxellodunum, escarpée de tous côtés."
+    },
+    {
+      words: [
+        w("Hoc","","adj",false,true,"accusatif singulier neutre (pronom démonstratif, COD de avertere)","hic, haec, hoc : ce, celui-ci"),
+        w("avertere","","verbe",true,false,"infinitif présent","averto, avertere, averti, aversum : détourner"),
+        w("loci","","nom",false,true,"génitif singulier masculin","locus, -i, m. : lieu, endroit"),
+        w("natura","","nom",false,true,"nominatif singulier féminin (sujet)","natura, -ae, f. : nature"),
+        w("prohibebat",":","verbe",false,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","prohibeo, prohibere, prohibui, prohibitum : empêcher"),
+        w("in","","invariable",false,false,"préposition + ablatif","dans, à"),
+        w("infimis","","adj",true,true,"ablatif pluriel féminin","infimus, -a, -um (superlatif de inferus) : le plus bas"),
+        w("enim","","invariable",false,false,"conjonction","en effet, car"),
+        w("sic","","invariable",false,false,"adverbe","ainsi"),
+        w("radicibus",",","nom",true,true,"ablatif pluriel féminin","radix, radicis, f. : racine"),
+        w("montis","","nom",false,false,"génitif singulier masculin","mons, montis, m. : montagne"),
+        w("ferebatur",",","verbe",true,false,"indicatif imparfait passif, 3ᵉ pers. du singulier","fero, ferre, tuli, latum : porter"),
+        w("ut","","invariable",false,false,"conjonction","que, de sorte que"),
+        w("nullam","","adj",false,false,"accusatif singulier féminin","nullus, -a, -um : aucun"),
+        w("in","","invariable",false,false,"préposition + accusatif","vers, dans"),
+        w("partem","","nom",false,false,"accusatif singulier féminin","pars, partis, f. : partie, direction"),
+        w("depressis","","verbe",true,false,"participe parfait passif, ablatif pluriel féminin (ablatif absolu avec fossis)","deprimo, deprimere, depressi, depressum : creuser, abaisser"),
+        w("fossis","","nom",true,true,"ablatif pluriel féminin (ablatif absolu avec depressis)","fossa, -ae, f. : fossé"),
+        w("derivari","","verbe",true,false,"infinitif présent passif","derivo, derivare, derivavi, derivatum : détourner (un cours d'eau)"),
+        w("posset",".","verbe",false,false,"subjonctif imparfait, 3ᵉ pers. du singulier","possum, posse, potui : pouvoir")
+      ],
+      notes: [
+        { after:4, text:"Hoc avertere est une proposition infinitive, COD de prohibebat ; natura (du lieu) en est le sujet." },
+        { after:11, text:"sic annonce la conséquence introduite par ut (+ subjonctif) qui suit." },
+        { after:17, text:"depressis fossis est un ablatif absolu : un participe parfait passif et un nom, tous deux à l'ablatif pluriel, hors de toute autre construction de la phrase." }
+      ],
+      ref:"La nature du lieu empêchait de détourner ce cours d'eau : en effet, il coulait si bas au pied de la montagne qu'on ne pouvait le détourner vers aucune direction en creusant des fossés."
+    }
+    ]
+  },
+  {
+    id: "ecclesiazusae",
+    auteur: "d'après Aristophane",
+    lang: "grc",
+    niveau: "3e",
+    titre: "Praxagora prend le pouvoir",
+    teaser: "Aristophane, L'Assemblée des femmes (Ecclésiazuses). Praxagora convainc les Athéniennes de se déguiser en hommes pour voter à l'assemblée — et de prendre le pouvoir. Le vocabulaire t'est donné directement, sauf les noms propres, le verbe « être », les mots transparents et ceux qui ont donné un mot de français : ceux-là sont à toi de deviner ou d'acheter.",
+    sentences: [
+    {
+      words: [
+        w("Πραξαγόρα","","nom",true,false,"nominatif singulier féminin (nom propre, sujet)","Πραξαγόρα, -ας (ἡ) : Praxagora"),
+        w("ἐστὶ","","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier (verbe « être »)","εἰμί : être"),
+        w("σοφὴ","","adj",false,false,"nominatif singulier féminin (attribut du sujet)","σοφός, -ή, -όν : sage"),
+        w("γυνή",",","nom",false,false,"nominatif singulier féminin (attribut du sujet)","γυνή, γυναικός (ἡ) : femme"),
+        w("καὶ","","invariable",false,false,"conjonction","et"),
+        w("τὴν","","article",false,false,"article défini, accusatif singulier féminin","la"),
+        w("πόλιν","","nom",false,false,"accusatif singulier féminin (COD de σῴζειν)","πόλις, πόλεως (ἡ) : cité, ville"),
+        w("σῴζειν","","verbe",false,false,"infinitif présent","σῴζω : sauver",true),
+        w("βούλεται",".","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier (verbe déponent)","βούλομαι : vouloir",true)
+      ],
+      notes: [
+        { after:3, text:"Πραξαγόρα ἐστὶ σοφὴ γυνή forme une phrase nominale : σοφὴ et γυνή sont tous deux attributs du sujet Πραξαγόρα, reliés par ἐστί." },
+        { after:7, text:"τὴν πόλιν σῴζειν est une proposition infinitive complément de βούλεται : πόλιν, à l'accusatif, est COD de l'infinitif σῴζειν." }
+      ],
+      ref:"Praxagora est une femme sage, et elle veut sauver la cité."
+    },
+    {
+      words: [
+        w("Πραξαγόρα","","nom",true,false,"nominatif singulier féminin (nom propre, sujet)","Πραξαγόρα, -ας (ἡ) : Praxagora"),
+        w("τὰς","","article",false,false,"article défini, accusatif pluriel féminin","les"),
+        w("γυναῖκας","","nom",false,false,"accusatif pluriel féminin (COD de πείθει)","γυνή, γυναικός (ἡ) : femme"),
+        w("πείθει","","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier","πείθω : persuader",true),
+        w("τὴν","","article",false,false,"article défini, accusatif singulier féminin","le"),
+        w("ἀρχὴν","","nom",true,false,"accusatif singulier féminin (COD de ζητεῖν)","ἀρχή, -ῆς (ἡ) : pouvoir, commencement",true),
+        w("ζητεῖν",".","verbe",false,false,"infinitif présent","ζητῶ (ζητέω) : chercher",true)
+      ],
+      notes: [
+        { after:3, text:"πείθει se construit avec un accusatif (γυναῖκας) suivi d'un infinitif : γυναῖκας est à la fois COD de πείθει et sujet logique de l'infinitif qui suit." },
+        { after:6, text:"τὴν ἀρχὴν, à l'accusatif, est COD de l'infinitif ζητεῖν." }
+      ],
+      ref:"Praxagora persuade les femmes de rechercher le pouvoir."
+    },
+    {
+      words: [
+        w("Αἱ","","article",false,false,"article défini, nominatif pluriel féminin","les"),
+        w("γυναῖκες","","nom",false,false,"nominatif pluriel féminin (sujet)","γυνή, γυναικός (ἡ) : femme"),
+        w("ἀνδρῶν","","nom",false,false,"génitif pluriel masculin","ἀνήρ, ἀνδρός (ὁ) : homme"),
+        w("ἱμάτια","","nom",false,true,"accusatif pluriel neutre (COD de λαμβάνουσιν ; les neutres ont la même forme au sujet et au COD)","ἱμάτιον, -ου (τό) : vêtement, manteau",true),
+        w("λαμβάνουσιν","","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel","λαμβάνω : prendre",true),
+        w("καὶ","","invariable",false,false,"conjonction","et"),
+        w("εἰς","","invariable",false,false,"préposition + accusatif","vers, dans",true),
+        w("τὴν","","article",false,false,"article défini, accusatif singulier féminin","la"),
+        w("ἐκκλησίαν","","nom",true,false,"accusatif singulier féminin","ἐκκλησία, -ας (ἡ) : assemblée",true),
+        w("ἔρχονται",".","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel (verbe déponent)","ἔρχομαι : aller, venir",true)
+      ],
+      notes: [
+        { after:4, text:"ἀνδρῶν, au génitif, complète ἱμάτια (complément du nom) ; ἱμάτια est le COD de λαμβάνουσιν, dont γυναῖκες est le sujet." },
+        { after:8, text:"εἰς régit l'accusatif : εἰς τὴν ἐκκλησίαν est un complément de lieu (destination) du verbe ἔρχονται qui suit." }
+      ],
+      ref:"Les femmes prennent des vêtements d'hommes et se rendent à l'assemblée."
+    },
+    {
+      words: [
+        w("Ἐν","","invariable",false,false,"préposition + datif","dans, à"),
+        w("τῇ","","article",false,false,"article défini, datif singulier féminin","la, l'"),
+        w("ἐκκλησίᾳ","","nom",true,false,"datif singulier féminin","ἐκκλησία, -ας (ἡ) : assemblée",true),
+        w("αἱ","","article",false,false,"article défini, nominatif pluriel féminin","les"),
+        w("γυναῖκες","","nom",false,false,"nominatif pluriel féminin (sujet)","γυνή, γυναικός (ἡ) : femme"),
+        w("πλείονες","","adj",true,false,"nominatif pluriel féminin, comparatif (attribut du sujet)","πλείων, πλεῖον : plus nombreux, plus grand (comparatif de πολύς)",true),
+        w("τῶν","","article",false,false,"article défini, génitif pluriel masculin","les"),
+        w("ἀνδρῶν","","nom",false,false,"génitif pluriel masculin (génitif de comparaison)","ἀνήρ, ἀνδρός (ὁ) : homme"),
+        w("εἰσι",".","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel (verbe « être »)","εἰμί : être")
+      ],
+      notes: [
+        { after:1, text:"Ἐν régit le datif : Ἐν τῇ ἐκκλησίᾳ est un complément de lieu (sans mouvement)." },
+        { after:7, text:"τῶν ἀνδρῶν est un génitif de comparaison, complément du comparatif πλείονες." }
+      ],
+      ref:"Dans l'assemblée, les femmes sont plus nombreuses que les hommes."
+    },
+    {
+      words: [
+        w("Οὕτως","","invariable",false,false,"adverbe","ainsi",true),
+        w("πάντα","","adj",false,true,"nominatif pluriel neutre (sujet ; forme identique à l'accusatif pluriel neutre)","πᾶς, πᾶσα, πᾶν : tout"),
+        w("κοινὰ","","adj",true,true,"nominatif pluriel neutre (attribut du sujet ; forme identique à l'accusatif pluriel neutre)","κοινός, -ή, -όν : commun",true),
+        w("γίγνεται",",","verbe",true,false,"indicatif présent, 3ᵉ pers. du singulier (verbe déponent ; accord avec un sujet neutre pluriel)","γίγνομαι : devenir, naître",true),
+        w("καὶ","","invariable",false,false,"conjonction","et"),
+        w("οἱ","","article",false,false,"article défini, nominatif pluriel masculin","les"),
+        w("πολῖται","","nom",true,false,"nominatif pluriel masculin (sujet)","πολίτης, -ου (ὁ) : citoyen"),
+        w("καλὸν","","adj",false,false,"accusatif singulier neutre","καλός, -ή, -όν : beau",true),
+        w("δεῖπνον","","nom",false,false,"accusatif singulier neutre (COD de ἑορτάζουσιν)","δεῖπνον, -ου (τό) : repas, banquet",true),
+        w("ἑορτάζουσιν",".","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel","ἑορτάζω : célébrer, faire la fête",true)
+      ],
+      notes: [
+        { after:3, text:"πάντα, bien que pluriel neutre, est suivi d'un verbe au singulier (γίγνεται) : en grec, un sujet neutre pluriel s'accorde souvent avec un verbe au singulier." },
+        { after:8, text:"καλὸν δεῖπνον, à l'accusatif, est le COD de ἑορτάζουσιν, dont πολῖται est le sujet." }
+      ],
+      ref:"Ainsi, tout devient commun, et les citoyens célèbrent un beau banquet."
+    }
+    ]
+  },
+  {
+    id: "cleopatra-margarita",
+    auteur: "Pline l'Ancien",
+    niveau: "L3",
+    priceMult: 2,
+    titre: "Le pari de Cléopâtre",
+    teaser: "Pline l'Ancien, Histoire naturelle, IX, 119-121. Aucun vocabulaire n'est donné à ce niveau, et tous les indices coûtent le double — sauf la révélation de la traduction. Pense à placer des crochets autour de chaque proposition.",
+    sentences: [
+    {
+      words: [
+        w("Nec","","invariable",false,false,"conjonction","et... ne... pas, ni"),
+        w("haec","","adj",false,false,"nominatif pluriel neutre (épithète de exempla)","hic, haec, hoc : ce, celui-ci"),
+        w("summa","","adj",false,false,"nominatif pluriel neutre (attribut du sujet « exempla »)","summus, -a, -um : le plus haut, suprême"),
+        w("luxuriae","","nom",false,false,"génitif singulier féminin (complément du nom de exempla)","luxuria, -ae, f. : luxe"),
+        w("exempla","","nom",false,true,"nominatif pluriel neutre (sujet)","exemplum, -i, n. : exemple"),
+        w("sunt",".","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel (verbe « être »)","sum, esse, fui : être")
+      ],
+      notes: [
+        { after:5, text:"haec, summa et exempla s'accordent tous les trois au nominatif pluriel neutre ; luxuriae, au génitif, complète exempla." }
+      ],
+      ref:"Pourtant, ce ne sont pas là les plus grands exemples du luxe."
+    },
+    {
+      words: [
+        w("Duo","","adj",false,false,"nominatif pluriel masculin (épithète de uniones)","duo, duae, duo : deux"),
+        w("fuere","","verbe",true,false,"indicatif parfait, 3ᵉ pers. du pluriel (= fuerunt, verbe « être »)","sum, esse, fui : être"),
+        w("maximi","","adj",true,false,"nominatif pluriel masculin, superlatif (épithète de uniones)","maximus, -a, -um (superlatif de magnus) : très grand, le plus grand"),
+        w("uniones","","nom",true,false,"nominatif pluriel masculin (sujet)","unio, unionis, m. : perle"),
+        w("per","","invariable",false,false,"préposition + accusatif","à travers, pendant"),
+        w("omne","","adj",false,false,"accusatif singulier neutre (épithète de aevum)","omnis, -e : tout"),
+        w("aevum",";","nom",true,false,"accusatif singulier neutre (COD de « per »)","aevum, -i, n. : temps, époque, durée"),
+        w("utrumque","","adj",true,true,"accusatif singulier masculin (COD de possedit ; = « l'un et l'autre »)","uterque, utraque, utrumque : chacun des deux, l'un et l'autre"),
+        w("possedit","","verbe",false,false,"indicatif parfait actif, 3ᵉ pers. du singulier","possideo, possidere, possedi, possessum : posséder"),
+        w("Cleopatra",",","nom",true,false,"nominatif singulier féminin (nom propre, sujet)","Cleopatra, -ae, f. : Cléopâtre"),
+        w("Aegypti","","nom",true,false,"génitif singulier féminin (complément du nom de reginarum)","Aegyptus, -i, f. : Égypte"),
+        w("reginarum","","nom",false,true,"génitif pluriel féminin (complément du nom, avec novissima : « la dernière des reines »)","regina, -ae, f. : reine"),
+        w("novissima",",","adj",true,false,"nominatif singulier féminin, superlatif (apposé à Cleopatra)","novissimus, -a, -um (superlatif de novus) : le plus récent, le dernier"),
+        w("per","","invariable",false,false,"préposition + accusatif","par l'intermédiaire de, par"),
+        w("manus","","nom",true,true,"accusatif pluriel féminin (COD de « per »)","manus, -us, f. : main"),
+        w("orientis","","adj",true,false,"génitif singulier masculin (complément du nom de regum)","oriens, orientis : d'Orient, levant"),
+        w("regum","","nom",false,false,"génitif pluriel masculin (complément du nom de manus)","rex, regis, m. : roi"),
+        w("sibi","","invariable",false,false,"pronom réfléchi, datif singulier","à elle"),
+        w("traditos",".","verbe",true,false,"participe parfait passif, accusatif pluriel masculin (se rapporte par le sens à uniones)","trado, tradere, tradidi, traditum : remettre, livrer, raconter")
+      ],
+      notes: [
+        { after:7, text:"utrumque est le COD de possedit, dont Cleopatra (plus loin) est le sujet." },
+        { after:12, text:"Aegypti, au génitif, complète reginarum ; reginarum, à son tour, complète novissima, apposé à Cleopatra." },
+        { after:18, text:"traditos s'accorde par le sens avec uniones (les deux perles) et non avec utrumque, auquel il se rattache pourtant grammaticalement : per manus... regum sibi traditos est son complément d'agent étendu." }
+      ],
+      ref:"Il y eut deux perles, les plus grandes qu'on ait jamais vues ; Cléopâtre, la dernière des reines d'Égypte, les posséda toutes les deux, transmises à elle par les mains des rois d'Orient."
+    },
+    {
+      words: [
+        w("Haec",",","adj",false,false,"nominatif singulier féminin (pronom démonstratif, sujet ; = Cléopâtre)","hic, haec, hoc : ce, celui-ci"),
+        w("cum","","invariable",false,false,"conjonction","comme, alors que"),
+        w("exquisitis","","adj",true,false,"ablatif pluriel féminin (épithète de epulis)","exquisitus, -a, -um : raffiné, recherché"),
+        w("cotidie","","invariable",false,false,"adverbe","chaque jour, quotidiennement"),
+        w("Antonius","","nom",true,false,"nominatif singulier masculin (sujet de saginaretur)","Antonius, -i, m. : Antoine"),
+        w("saginaretur","","verbe",true,false,"subjonctif imparfait passif, 3ᵉ pers. du singulier","sagino, saginare, saginavi, saginatum : engraisser, rassasier"),
+        w("epulis",",","nom",true,false,"ablatif pluriel féminin (complément de moyen de saginaretur)","epulae, -arum, f. pl. : festin, banquet"),
+        w("superbo","","adj",true,false,"ablatif singulier masculin (épithète de fastu)","superbus, -a, -um : orgueilleux"),
+        w("simul","","invariable",false,false,"adverbe","en même temps"),
+        w("ac","","invariable",false,false,"conjonction","que, et"),
+        w("procaci","","adj",true,false,"ablatif singulier masculin (épithète de fastu)","procax, procacis : insolent, provocant"),
+        w("fastu",",","nom",true,false,"ablatif singulier masculin (ablatif de manière)","fastus, -us, m. : orgueil, dédain"),
+        w("ut","","invariable",false,false,"conjonction","comme, en tant que"),
+        w("regina","","nom",false,true,"nominatif singulier féminin (apposé au sujet, dans la comparaison)","regina, -ae, f. : reine"),
+        w("meretrix",",","nom",true,false,"nominatif singulier féminin (apposé, dans la comparaison)","meretrix, meretricis, f. : courtisane"),
+        w("lautitiam","","nom",true,false,"accusatif singulier féminin (COD de obtrectans)","lautitia, -ae, f. : raffinement, luxe"),
+        w("eius","","invariable",false,true,"pronom, génitif singulier (complément du nom de lautitiam)","de celui-ci"),
+        w("omnem","","adj",false,false,"accusatif singulier féminin (épithète de lautitiam)","omnis, -e : tout"),
+        w("apparatumque","","nom",true,true,"accusatif singulier masculin ; -que = « et » (COD de obtrectans, coordonné à lautitiam)","apparatus, -us, m. : apparat, faste"),
+        w("obtrectans",",","verbe",true,false,"participe présent, nominatif singulier féminin (épithète de « Haec »)","obtrecto, obtrectare, obtrectavi, obtrectatum : dénigrer, critiquer"),
+        w("quaerente","","verbe",true,false,"participe présent, ablatif singulier masculin (ablatif absolu avec eo)","quaero, quaerere, quaesivi, quaesitum : chercher, demander"),
+        w("eo",",","invariable",false,true,"pronom démonstratif, ablatif singulier masculin (ablatif absolu avec quaerente ; = Antoine)","celui-ci"),
+        w("quid","","invariable",false,true,"pronom interrogatif, accusatif singulier neutre (COD de adstrui, dans l'interrogative indirecte)","ce que, quoi"),
+        w("adstrui","","verbe",true,false,"infinitif présent passif (interrogative indirecte, avec posset)","adstruo, adstruere, adstruxi, adstructum : ajouter"),
+        w("magnificentiae","","nom",true,false,"datif singulier féminin (complément de adstrui)","magnificentia, -ae, f. : magnificence"),
+        w("posset",",","verbe",false,false,"subjonctif imparfait, 3ᵉ pers. du singulier (interrogative indirecte)","possum, posse, potui : pouvoir"),
+        w("respondit","","verbe",false,false,"indicatif parfait, 3ᵉ pers. du singulier","respondeo, respondere, respondi, responsum : répondre"),
+        w("una","","adj",false,false,"ablatif singulier féminin (épithète de cena)","unus, -a, -um : un seul"),
+        w("se","","invariable",false,true,"pronom réfléchi, accusatif singulier (sujet de l'infinitive ; = Cléopâtre)","qu'elle"),
+        w("cena","","nom",false,false,"ablatif singulier féminin (ablatif de moyen, complément de absumpturam)","cena, -ae, f. : dîner, repas"),
+        w("centiens","","invariable",true,false,"adverbe","cent fois"),
+        w("HS","","invariable",true,true,"abréviation de « sestertium » (numération romaine : centiens HS = dix millions de sesterces)","sesterces"),
+        w("absumpturam",".","verbe",true,false,"participe futur actif, accusatif singulier féminin (avec « se » : proposition infinitive future, COD de respondit)","absumo, absumere, absumpsi, absumptum : consommer, dépenser, détruire")
+      ],
+      notes: [
+        { after:6, text:"cum introduit une subordonnée circonstancielle au subjonctif : Antonius en est le sujet, saginaretur le verbe, epulis le complément de moyen." },
+        { after:19, text:"obtrectans, participe présent, s'accorde avec Haec (sujet de toute la phrase) : lautitiam et apparatum, coordonnés par -que, en sont les deux COD." },
+        { after:22, text:"quaerente eo est un ablatif absolu : eo (= Antoine) en est le sujet logique, quaerente le participe." },
+        { after:26, text:"quid... posset est une interrogative indirecte, complément de quaerente : adstrui est à l'infinitif passif, magnificentiae au datif." },
+        { after:31, text:"centiens HS est une expression numérale figée : l'adverbe numéral centiens multiplie par cent l'unité monétaire sous-entendue (HS)." },
+        { after:32, text:"se... absumpturam est une proposition infinitive au futur, COD de respondit : se, à l'accusatif, en est le sujet." }
+      ],
+      ref:"Comme Antoine, chaque jour, était rassasié de mets raffinés, celle-ci, avec un orgueil mêlé d'insolence, en reine qu'elle était devenue courtisane, dénigrant tout son faste et son apparat, et comme il demandait ce qu'on pourrait encore ajouter à sa magnificence, elle répondit qu'elle dépenserait, pour un seul dîner, dix millions de sesterces."
+    },
+    {
+      words: [
+        w("Cupiebat","","verbe",false,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","cupio, cupere, cupivi, cupitum : désirer"),
+        w("discere","","verbe",false,false,"infinitif présent","disco, discere, didici : apprendre"),
+        w("Antonius",",","nom",true,false,"nominatif singulier masculin (sujet)","Antonius, -i, m. : Antoine"),
+        w("sed","","invariable",false,false,"conjonction","mais"),
+        w("fieri","","verbe",true,false,"infinitif présent passif","fio, fieri, factus sum : devenir, se faire, arriver"),
+        w("posse","","verbe",false,false,"infinitif présent","possum, posse, potui : pouvoir"),
+        w("non","","invariable",false,false,"adverbe","ne... pas"),
+        w("arbitrabatur",".","verbe",true,false,"indicatif imparfait, 3ᵉ pers. du singulier (verbe déponent)","arbitror, arbitrari, arbitratus sum : penser, juger")
+      ],
+      notes: [
+        { after:1, text:"Cupiebat discere : l'infinitif discere complète cupiebat, dont Antonius est le sujet." },
+        { after:5, text:"fieri posse est un double infinitif (fieri, passif, complété par posse) : l'ensemble forme une proposition infinitive, COD de arbitrabatur, dont le sujet (« cela ») n'est pas exprimé." }
+      ],
+      ref:"Antoine désirait savoir comment, mais il ne croyait pas que cela fût possible."
+    },
+    {
+      words: [
+        w("Ergo","","invariable",false,false,"conjonction","donc"),
+        w("sponsionibus","","nom",true,false,"ablatif pluriel féminin (ablatif absolu avec factis)","sponsio, sponsionis, f. : pari, gageure"),
+        w("factis","","verbe",false,false,"participe parfait passif, ablatif pluriel féminin (ablatif absolu avec sponsionibus)","facio, facere, feci, factum : faire"),
+        w("postero","","adj",true,false,"ablatif singulier masculin (épithète de die)","posterus, -a, -um : suivant"),
+        w("die",",","nom",true,false,"ablatif singulier masculin (complément de temps)","dies, diei, m. : jour"),
+        w("quo","","invariable",false,false,"pronom relatif, ablatif singulier masculin (antécédent : die)","où"),
+        w("iudicium","","nom",false,true,"nominatif singulier neutre (sujet de agebatur)","iudicium, -i, n. : jugement, procès"),
+        w("agebatur",",","verbe",true,false,"indicatif imparfait passif, 3ᵉ pers. du singulier","ago, agere, egi, actum : faire, agir, conduire"),
+        w("magnificam","","adj",false,false,"accusatif singulier féminin (épithète de cenam)","magnificus, -a, -um : magnifique, somptueux"),
+        w("alias","","invariable",true,false,"adverbe","d'habitude, les autres fois"),
+        w("cenam",",","nom",false,false,"accusatif singulier féminin (COD de apposuit)","cena, -ae, f. : dîner, repas"),
+        w("ne","","invariable",false,false,"conjonction","pour que... ne... pas"),
+        w("dies","","nom",true,false,"nominatif singulier masculin (sujet de periret)","dies, diei, m. : jour"),
+        w("periret",",","verbe",true,false,"subjonctif imparfait, 3ᵉ pers. du singulier","pereo, perire, perii, peritum : périr, se perdre"),
+        w("sed","","invariable",false,false,"conjonction","mais"),
+        w("cotidianam",",","adj",true,false,"accusatif singulier féminin (épithète de cenam, coordonné à magnificam par sed)","cotidianus, -a, -um : quotidien, ordinaire"),
+        w("Antonio","","nom",false,false,"datif singulier masculin (COI de apposuit)","Antonius, -i, m. : Antoine"),
+        w("apposuit","","verbe",false,false,"indicatif parfait, 3ᵉ pers. du singulier","appono, apponere, apposui, appositum : servir, placer devant"),
+        w("inridenti","","verbe",true,false,"participe présent, datif singulier masculin (épithète de Antonio)","irrideo, irridere, irrisi, irrisum : se moquer de, rire de"),
+        w("computationemque","","nom",true,true,"accusatif singulier féminin ; -que = « et » (COD de expostulanti)","computatio, computationis, f. : calcul, compte"),
+        w("expostulanti",".","verbe",true,false,"participe présent, datif singulier masculin (épithète de Antonio, coordonné à inridenti)","expostulo, expostulare, expostulavi, expostulatum : réclamer, exiger")
+      ],
+      notes: [
+        { after:2, text:"sponsionibus factis est un ablatif absolu, hors de toute autre construction de la phrase." },
+        { after:7, text:"quo, pronom relatif à l'ablatif, a pour antécédent die ; quo... agebatur forme une relative." },
+        { after:13, text:"ne dies periret est une subordonnée de but : dies en est le sujet, periret le verbe au subjonctif." },
+        { after:15, text:"magnificam et cotidianam, coordonnés par sed, sont deux épithètes opposées qui s'accordent toutes deux avec cenam." },
+        { after:17, text:"cenam... Antonio apposuit : Antonio, au datif, est le COI de apposuit, dont le sujet (Cléopâtre) n'est pas exprimé." },
+        { after:20, text:"inridenti et expostulanti, coordonnés par -que, sont deux épithètes au datif qui se rapportent toutes deux à Antonio." }
+      ],
+      ref:"Donc, le pari conclu, le lendemain, jour fixé pour le jugement, elle fit servir à Antoine, qui riait et réclamait l'addition, un dîner magnifique comme à l'ordinaire, mais, pour ne pas perdre sa journée, un dîner ordinaire."
+    },
+    {
+      words: [
+        w("At","","invariable",false,false,"conjonction","mais, or"),
+        w("illa","","invariable",false,false,"pronom démonstratif, nominatif singulier féminin (sujet ; = Cléopâtre)","elle"),
+        w("corollarium","","nom",true,false,"accusatif singulier neutre (attribut de « id », proposition infinitive)","corollarium, -i, n. : supplément, à-côté"),
+        w("id","","invariable",false,false,"pronom démonstratif, accusatif singulier neutre (sujet de l'infinitive esse)","cela"),
+        w("esse","","verbe",false,false,"infinitif présent (verbe « être »)","sum, esse, fui : être"),
+        w("et","","invariable",false,false,"conjonction","et"),
+        w("consumpturam","","verbe",true,false,"participe futur actif, accusatif singulier féminin (proposition infinitive avec esse sous-entendu, coordonnée par et)","consumo, consumere, consumpsi, consumptum : consommer, dépenser"),
+        w("eam","","adj",false,false,"accusatif singulier féminin (épithète de cenam)","is, ea, id : ce, cette"),
+        w("cenam","","nom",false,false,"accusatif singulier féminin (sujet de l'infinitive « consumpturam esse »)","cena, -ae, f. : dîner, repas"),
+        w("taxationem","","nom",true,false,"accusatif singulier féminin (attribut de cenam, dans l'infinitive)","taxatio, taxationis, f. : estimation, évaluation"),
+        w("solamque","","adj",true,true,"accusatif singulier féminin ; -que = « et » (épithète de se)","solus, -a, -um : seul"),
+        w("se","","invariable",false,true,"pronom réfléchi, accusatif singulier féminin (sujet de l'infinitive « cenaturam esse »)","qu'elle"),
+        w("centiens","","invariable",true,false,"adverbe","cent fois"),
+        w("HS","","invariable",true,true,"abréviation de « sestertium » (numération romaine : centiens HS = dix millions de sesterces)","sesterces"),
+        w("cenaturam",",","verbe",true,false,"participe futur actif, accusatif singulier féminin (proposition infinitive, esse sous-entendu, coordonnée par -que)","ceno, cenare, cenavi, cenatum : dîner"),
+        w("inferri","","verbe",true,false,"infinitif présent passif (COD de iussit)","infero, inferre, intuli, illatum : apporter, porter contre"),
+        w("mensam","","nom",false,false,"accusatif singulier féminin (sujet de l'infinitive inferri)","mensa, -ae, f. : table"),
+        w("secundam","","adj",false,false,"accusatif singulier féminin (épithète de mensam)","secundus, -a, -um : deuxième, second"),
+        w("iussit",".","verbe",false,false,"indicatif parfait, 3ᵉ pers. du singulier","iubeo, iubere, iussi, iussum : ordonner")
+      ],
+      notes: [
+        { after:4, text:"corollarium id esse est une proposition infinitive, COD de confirmans (sous-entendu dans illa... confirmans) : id (sujet) et corollarium (attribut) sont tous deux à l'accusatif." },
+        { after:9, text:"et introduit une deuxième proposition infinitive (esse sous-entendu) : eam cenam en est le sujet, taxationem l'attribut." },
+        { after:14, text:"-que introduit une troisième proposition infinitive (esse sous-entendu) : se (= Cléopâtre), à l'accusatif, en est le sujet ; solam s'accorde avec se." },
+        { after:18, text:"inferri mensam secundam est une proposition infinitive, COD de iussit : mensam secundam, à l'accusatif, en est le sujet." }
+      ],
+      ref:"Mais elle, affirmant que cela n'était qu'un à-côté, que ce repas ne valait que son estimation, et qu'elle seule consommerait dix millions de sesterces en un dîner, ordonna qu'on apportât le second service."
+    },
+    {
+      words: [
+        w("Ex","","invariable",false,false,"préposition + ablatif","selon, conformément à"),
+        w("praecepto","","nom",true,false,"ablatif singulier neutre (complément de « ex »)","praeceptum, -i, n. : ordre, consigne, précepte"),
+        w("ministri","","nom",false,false,"nominatif pluriel masculin (sujet de posuere)","minister, -tri, m. : serviteur"),
+        w("unum","","adj",false,false,"accusatif singulier neutre (épithète de vas)","unus, -a, -um : un seul"),
+        w("tantum","","invariable",false,false,"adverbe","seulement"),
+        w("vas","","nom",true,false,"accusatif singulier neutre (COD de posuere)","vas, vasis, n. : vase, récipient"),
+        w("ante","","invariable",false,false,"préposition + accusatif","devant"),
+        w("eam","","invariable",false,true,"pronom, accusatif singulier féminin (COD de « ante » ; = Cléopâtre)","is, ea, id : ce, cette"),
+        w("posuere",",","verbe",true,false,"indicatif parfait, 3ᵉ pers. du pluriel (= posuerunt)","pono, ponere, posui, positum : poser, placer"),
+        w("aceti",",","nom",true,false,"génitif singulier neutre (complément du nom de vas)","acetum, -i, n. : vinaigre"),
+        w("cuius","","invariable",false,true,"pronom relatif, génitif singulier (antécédent : aceti)","dont"),
+        w("asperitas","","nom",true,false,"nominatif singulier féminin (sujet de resolvit)","asperitas, asperitatis, f. : âpreté, rudesse"),
+        w("visque","","nom",true,true,"nominatif singulier féminin ; -que = « et » (sujet de resolvit, coordonné à asperitas)","vis, vis, f. : force"),
+        w("in","","invariable",false,false,"préposition + accusatif","en, jusqu'à"),
+        w("tabem","","nom",true,false,"accusatif singulier féminin (complément de résultat de « in »)","tabes, -is, f. : dissolution, consomption"),
+        w("margaritas","","nom",false,true,"accusatif pluriel féminin (COD de resolvit)","margarita, -ae, f. : perle"),
+        w("resolvit",".","verbe",true,false,"indicatif présent, 3ᵉ pers. du singulier (présent de vérité générale)","resolvo, resolvere, resolvi, resolutum : dissoudre, dissiper")
+      ],
+      notes: [
+        { after:8, text:"ministri, sujet de posuere, placèrent unum vas (COD), ante eam (complément de lieu)." },
+        { after:9, text:"aceti, au génitif, complète vas (complément du nom)." },
+        { after:12, text:"cuius, au génitif, a pour antécédent aceti ; asperitas et vis, coordonnés par -que, sont tous deux sujets de resolvit." },
+        { after:15, text:"in tabem est un complément de résultat du verbe resolvit, dont margaritas est le COD." }
+      ],
+      ref:"Sur son ordre, les serviteurs posèrent devant elle un seul vase de vinaigre, dont l'âpreté et la force dissolvent les perles en les faisant fondre."
+    },
+    {
+      words: [
+        w("Gerebat","","verbe",false,false,"indicatif imparfait actif, 3ᵉ pers. du singulier","gero, gerere, gessi, gestum : porter"),
+        w("auribus","","nom",true,false,"ablatif pluriel féminin (complément de lieu de Gerebat)","auris, -is, f. : oreille"),
+        w("cum","","invariable",true,true,"locution adverbiale (avec maxime : « alors précisément »)","comme, alors que"),
+        w("maxime","","invariable",true,false,"adverbe","précisément, justement"),
+        w("singulare","","adj",false,false,"accusatif singulier neutre (épithète de opus)","singularis, -e : unique, singulier"),
+        w("illud","","adj",false,false,"accusatif singulier neutre (épithète de opus)","ille, illa, illud : ce, celui-là"),
+        w("et","","invariable",false,false,"conjonction","et"),
+        w("vere","","invariable",false,false,"adverbe","vraiment"),
+        w("unicum","","adj",true,false,"accusatif singulier neutre (épithète de opus)","unicus, -a, -um : unique, sans pareil"),
+        w("naturae","","nom",false,false,"génitif singulier féminin (complément du nom de opus)","natura, -ae, f. : nature"),
+        w("opus",".","nom",true,false,"accusatif singulier neutre (COD de Gerebat)","opus, operis, n. : œuvre, ouvrage")
+      ],
+      notes: [
+        { after:1, text:"Gerebat auribus : le sujet (Cléopâtre) n'est pas exprimé ; auribus, à l'ablatif, est un complément de lieu." },
+        { after:10, text:"singulare, illud et unicum sont trois épithètes coordonnées qui s'accordent toutes avec opus, COD de Gerebat ; naturae, au génitif, le complète." }
+      ],
+      ref:"Elle portait alors précisément aux oreilles cette œuvre unique et vraiment sans pareille de la nature."
+    },
+    {
+      words: [
+        w("Itaque","","invariable",false,false,"conjonction","et donc, c'est pourquoi"),
+        w("expectante","","verbe",true,false,"participe présent, ablatif singulier masculin (ablatif absolu avec Antonio)","exspecto, exspectare, exspectavi, exspectatum : attendre"),
+        w("Antonio",",","nom",true,false,"ablatif singulier masculin (ablatif absolu avec expectante)","Antonius, -i, m. : Antoine"),
+        w("quidnam","","invariable",true,true,"pronom interrogatif, accusatif singulier neutre (COD de actura, interrogative indirecte)","ce que donc, quoi donc"),
+        w("esset","","verbe",false,false,"subjonctif imparfait, 3ᵉ pers. du singulier (auxiliaire « être », avec actura)","sum, esse, fui : être"),
+        w("actura",",","verbe",true,false,"participe futur actif, nominatif singulier féminin (avec esset : périphrase active)","ago, agere, egi, actum : faire, agir"),
+        w("detractum","","verbe",true,false,"participe parfait passif, accusatif singulier masculin (épithète de « alterum », COD de mersit)","detraho, detrahere, detraxi, detractum : retirer, enlever"),
+        w("alterum","","adj",true,false,"accusatif singulier masculin (COD de mersit ; = l'une des deux perles)","alter, altera, alterum : l'autre (de deux)"),
+        w("mersit","","verbe",true,false,"indicatif parfait actif, 3ᵉ pers. du singulier","mergo, mergere, mersi, mersum : plonger, immerger"),
+        w("ac","","invariable",false,false,"conjonction","et"),
+        w("liquefactum","","verbe",true,false,"participe parfait passif, accusatif singulier masculin (même COD sous-entendu, complète obsorbuit)","liquefacio, liquefacere, liquefeci, liquefactum : faire fondre, liquéfier"),
+        w("obsorbuit",".","verbe",true,false,"indicatif parfait actif, 3ᵉ pers. du singulier","obsorbeo, obsorbere, obsorbui : avaler, absorber")
+      ],
+      notes: [
+        { after:2, text:"expectante Antonio est un ablatif absolu : Antonio en est le sujet logique, expectante le participe." },
+        { after:5, text:"quidnam... esset actura est une interrogative indirecte, complément de expectante : esset actura est une périphrase active (« être » + participe futur)." },
+        { after:8, text:"detractum, participe parfait, s'accorde avec alterum, COD de mersit (sujet non exprimé = Cléopâtre)." },
+        { after:11, text:"liquefactum se rapporte au même COD sous-entendu (alterum) que detractum, et complète obsorbuit." }
+      ],
+      ref:"Et donc, tandis qu'Antoine attendait de voir ce qu'elle allait bien faire, elle détacha l'une des deux perles, la plongea dans le vinaigre et, une fois fondue, l'avala."
+    },
+    {
+      words: [
+        w("Iniecit","","verbe",false,false,"indicatif parfait actif, 3ᵉ pers. du singulier","inicio, inicere, inieci, iniectum : jeter sur, poser sur"),
+        w("alteri","","adj",true,false,"datif singulier masculin (COI de « manum iniecit » ; = sur l'autre perle)","alter, altera, alterum : l'autre (de deux)"),
+        w("manum","","nom",false,false,"accusatif singulier féminin (COD de Iniecit)","manus, -us, f. : main"),
+        w("L.","","invariable",true,true,"abréviation du prénom romain « Lucius », nominatif singulier masculin (épithète de Plancus)","Lucius"),
+        w("Plancus",",","nom",true,false,"nominatif singulier masculin (sujet de Iniecit)","Plancus, -i, m. : Plancus"),
+        w("iudex","","nom",false,false,"nominatif singulier masculin (apposé à Plancus)","iudex, iudicis, m. : juge, arbitre"),
+        w("sponsionis","","nom",true,false,"génitif singulier féminin (complément du nom de iudex)","sponsio, sponsionis, f. : pari, gageure"),
+        w("eius",",","invariable",false,true,"pronom, génitif singulier (complément du nom de sponsionis)","de celui-ci"),
+        w("eum","","invariable",false,true,"pronom démonstratif, accusatif singulier masculin (COD de absumere ; = l'autre perle)","elle, celle-là"),
+        w("quoque","","invariable",false,false,"adverbe","aussi, également"),
+        w("parante","","verbe",true,false,"participe présent, ablatif singulier féminin (ablatif absolu, sujet sous-entendu : Cléopâtre)","paro, parare, paravi, paratum : préparer"),
+        w("simili","","adj",true,false,"ablatif singulier masculin (épithète de modo)","similis, -e : semblable, pareil"),
+        w("modo","","nom",true,false,"ablatif singulier masculin (ablatif de manière)","modus, -i, m. : manière, mesure"),
+        w("absumere",",","verbe",true,false,"infinitif présent actif (complément de parante)","absumo, absumere, absumpsi, absumptum : consommer, détruire"),
+        w("victumque","","verbe",true,true,"participe parfait passif, accusatif singulier masculin ; -que = « et » (épithète de Antonium)","vinco, vincere, vici, victum : vaincre"),
+        w("Antonium","","nom",false,false,"accusatif singulier masculin (COD de pronuntiavit)","Antonius, -i, m. : Antoine"),
+        w("pronuntiavit","","verbe",false,false,"indicatif parfait actif, 3ᵉ pers. du singulier","pronuntio, pronuntiare, pronuntiavi, pronuntiatum : déclarer, proclamer"),
+        w("omine","","nom",true,false,"ablatif singulier neutre (ablatif absolu avec rato)","omen, ominis, n. : présage, augure"),
+        w("rato",".","adj",true,false,"ablatif singulier neutre, participe parfait de « reor » (ablatif absolu avec omine)","reor, reri, ratus sum : penser, juger (ici : confirmé, ratifié)")
+      ],
+      notes: [
+        { after:2, text:"Iniecit manum se construit avec alteri au datif : complément d'attribution indiquant sur quoi la main se pose." },
+        { after:7, text:"L. Plancus, iudex sponsionis eius est le sujet de Iniecit, avec une apposition (iudex) et un complément du nom (sponsionis, lui-même complété par eius)." },
+        { after:13, text:"eum quoque parante... absumere : parante est un ablatif absolu dont le sujet logique (Cléopâtre) n'est pas exprimé ; eum, à l'accusatif, est le COD de l'infinitif absumere." },
+        { after:15, text:"victumque Antonium pronuntiavit : Antonium, à l'accusatif, est le COD de pronuntiavit ; victum, participe coordonné par -que, s'accorde avec lui." },
+        { after:18, text:"omine rato est un second ablatif absolu, distinct du premier, qui clôt la phrase." }
+      ],
+      ref:"Lucius Plancus, l'arbitre de ce pari, posa la main sur l'autre perle, comme elle se préparait aussi à la consommer de la même manière, et déclara Antoine vaincu, le présage ainsi confirmé."
+    }
+    ]
+  },
+  {
+    id: "seneca-liberalia-studia",
+    auteur: "Sénèque",
+    niveau: "HK",
+    rareVocabBox: true,
+    titre: "Les études libérales et la vertu",
+    teaser: "Sénèque, Lettres à Lucilius, 88, 29-30 (texte aménagé). Le courage, la bonne foi, la mesure, la bonté — les belles-lettres peuvent-elles vraiment les enseigner ? Les notes numérotées sous le texte sont de vraies notes explicatives du manuel, données gratuitement ; les autres (lettrées) sont des aides de syntaxe à acheter, comme d'habitude. En parcours Tiro, le vocabulaire des mots rares t'est donné directement dans un encadré sous le texte.",
+    sentences: [
+    {
+      words: [
+        w("Fortitudo","","nom",true,false,"nominatif singulier féminin (sujet)","fortitudo, fortitudinis, f. : courage, force d'âme"),
+        w("contemptrix","","nom",true,false,"nominatif singulier féminin (attribut du sujet)","contemptrix, contemptricis, f. : qui méprise, mépriseuse"),
+        w("timendorum","","verbe",true,false,"gérondif substantivé, génitif pluriel neutre (complément du nom de contemptrix)","timeo, timere, timui : craindre"),
+        w("est",":","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier (verbe « être »)","sum, esse, fui : être"),
+        w("terribilia",",","adj",false,true,"accusatif pluriel neutre (COD de despicit, provocat, frangit)","terribilis, -e : terrible, redoutable"),
+        w("despicit",",","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","despicio, despicere, despexi, despectum : mépriser"),
+        w("provocat",",","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","provoco, provocare, provocavi, provocatum : provoquer"),
+        w("frangit",".","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","frango, frangere, fregi, fractum : briser")
+      ],
+      notes: [
+        { after:2, num:1, free:true, text:"timendorum : « des choses qu'il faut craindre »." },
+        { after:2, num:"a", text:"contemptrix se construit avec le génitif (timendorum), comme un nom d'agent : complément du nom." },
+        { after:7, num:"b", text:"despicit, provocat, frangit : trois verbes juxtaposés (asyndète), qui partagent tous le même sujet (Fortitudo) et le même COD (terribilia)." }
+      ],
+      ref:"Le courage méprise ce qu'il faut craindre : il dédaigne les choses terribles, les provoque, les brise."
+    },
+    {
+      words: [
+        w("Numquid","","invariable",true,false,"adverbe","est-ce que par hasard"),
+        w("ergo","","invariable",false,false,"conjonction","donc"),
+        w("fortitudinem","","nom",true,false,"accusatif singulier féminin (COD de corroborant)","fortitudo, fortitudinis, f. : courage, force d'âme"),
+        w("liberalia","","adj",true,false,"nominatif pluriel neutre (épithète de studia)","liberalis, -e : libéral, digne d'un homme libre"),
+        w("studia","","nom",false,true,"nominatif pluriel neutre (sujet de corroborant)","studium, -i, n. : étude, occupation"),
+        w("corroborant","?","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du pluriel","corroboro, corroborare, corroboravi, corroboratum : fortifier, renforcer")
+      ],
+      notes: [
+        { after:0, num:2, free:true, text:"Numquid… ? : « Est-ce que par hasard… ? »" },
+        { after:5, num:"a", text:"studia, sujet de corroborant, est encadré par son épithète liberalia ; fortitudinem, COD, est placé avant le verbe." }
+      ],
+      ref:"Est-ce que, par hasard, les études libérales fortifient donc le courage ?"
+    },
+    {
+      words: [
+        w("Fides","","nom",true,false,"nominatif singulier féminin (sujet)","fides, fidei, f. : bonne foi, loyauté"),
+        w("sanctissimum","","adj",true,false,"nominatif singulier neutre, superlatif (épithète de bonum)","sanctus, -a, -um (superlatif : sanctissimus) : sacré, saint"),
+        w("humani","","adj",false,false,"génitif singulier neutre (épithète de pectoris)","humanus, -a, -um : humain"),
+        w("pectoris","","nom",false,false,"génitif singulier neutre (complément du nom de bonum)","pectus, pectoris, n. : cœur, poitrine"),
+        w("bonum","","nom",false,true,"nominatif singulier neutre (attribut du sujet)","bonum, -i, n. : bien, avantage"),
+        w("est",":","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier (verbe « être »)","sum, esse, fui : être"),
+        w("nulla","","adj",false,false,"ablatif singulier féminin (épithète de necessitate)","nullus, -a, -um : aucun"),
+        w("necessitate","","nom",false,false,"ablatif singulier féminin (complément de moyen de cogitur)","necessitas, necessitatis, f. : nécessité, contrainte"),
+        w("ad","","invariable",false,false,"préposition + accusatif","à, vers"),
+        w("fallendum",",","verbe",true,false,"gérondif, accusatif singulier neutre (complément de ad)","fallo, fallere, fefelli, falsum : tromper"),
+        w("cogitur",",","verbe",true,false,"indicatif présent passif, 3ᵉ pers. du singulier","cogo, cogere, coegi, coactum : contraindre, rassembler"),
+        w("nullo","","adj",false,false,"ablatif singulier neutre (épithète de praemio)","nullus, -a, -um : aucun"),
+        w("corrumpitur","","verbe",true,false,"indicatif présent passif, 3ᵉ pers. du singulier","corrumpo, corrumpere, corrupi, corruptum : corrompre"),
+        w("praemio",".","nom",false,false,"ablatif singulier neutre (complément de moyen de corrumpitur)","praemium, -i, n. : récompense")
+      ],
+      notes: [
+        { after:4, num:"a", text:"bonum, attribut du sujet Fides, est encadré par son épithète sanctissimum et son complément du nom (humani pectoris)." },
+        { after:9, num:3, free:true, text:"ad fallendum : « à tromper »." },
+        { after:10, num:4, free:true, text:"cogitur, corrumpitur : présent passif, « est contrainte », « est corrompue »." },
+        { after:12, num:4, free:true, text:"cogitur, corrumpitur : présent passif, « est contrainte », « est corrompue »." },
+        { after:13, num:"b", text:"nulla necessitate... nullo praemio : deux ablatifs de cause construits en parallèle, chacun niant une manière différente de corrompre Fides." }
+      ],
+      ref:"La bonne foi est le bien le plus sacré du cœur humain : aucune nécessité ne la contraint à tromper, aucune récompense ne la corrompt."
+    },
+    {
+      words: [
+        skip("«",""),
+        w("Ure",",","verbe",true,false,"impératif présent, 2ᵉ pers. du singulier","uro, urere, ussi, ustum : brûler"),
+        w("inquit",",","verbe",true,false,"parfait à sens de présent, 3ᵉ pers. du singulier","inquam, inquis, inquit : dire (verbe défectif, employé en incise)"),
+        w("caede",",","verbe",true,false,"impératif présent, 2ᵉ pers. du singulier","caedo, caedere, cecidi, caesum : frapper, abattre"),
+        w("occide",":","verbe",true,false,"impératif présent, 2ᵉ pers. du singulier","occido, occidere, occidi, occisum : tuer"),
+        w("non","","invariable",false,false,"adverbe","ne... pas"),
+        w("prodo",";","verbe",true,false,"indicatif présent actif, 1ʳᵉ pers. du singulier","prodo, prodere, prodidi, proditum : trahir, livrer"),
+        w("dolor","","nom",false,false,"nominatif singulier masculin (sujet de quaerit)","dolor, doloris, m. : douleur"),
+        w("secreta","","adj",false,true,"accusatif pluriel neutre (COD de quaerit)","secretus, -a, -um : secret, caché"),
+        w("quaerit",",","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","quaero, quaerere, quaesivi, quaesitum : chercher"),
+        w("ego","","invariable",false,false,"pronom personnel, nominatif singulier (sujet de condo)","moi, je"),
+        w("secreta","","adj",false,true,"accusatif pluriel neutre (COD de condo)","secretus, -a, -um : secret, caché"),
+        w("altius","","invariable",true,false,"adverbe","plus profondément"),
+        w("condo",". »","verbe",true,false,"indicatif présent actif, 1ʳᵉ pers. du singulier","condo, condere, condidi, conditum : cacher, fonder, enfouir")
+      ],
+      notes: [
+        { after:2, num:5, free:true, text:"inquit : « dit-elle » (c'est la Bonne Foi, fides, qui parle)." },
+        { after:4, num:6, free:true, text:"Ure, caede, occide : impératifs, « Brûle, frappe, tue »." },
+        { after:8, num:"a", text:"Attention : dolor est masculin ! secreta (neutre pluriel) ne peut donc pas être son épithète — c'est le COD de quaerit." },
+        { after:9, num:"b", text:"dolor secreta quaerit, ego secreta altius condo : deux propositions juxtaposées (asyndète), avec un parallélisme entre dolor/ego et quaerit/condo." }
+      ],
+      ref:"« Brûle, dit-elle, frappe, tue : je ne trahis pas ; la douleur cherche les secrets, moi, je les enfouis plus profondément. »"
+    },
+    {
+      words: [
+        w("Numquid","","invariable",true,false,"adverbe","est-ce que par hasard"),
+        w("liberalia","","adj",true,false,"nominatif pluriel neutre (épithète de studia)","liberalis, -e : libéral, digne d'un homme libre"),
+        w("studia","","nom",false,true,"nominatif pluriel neutre (sujet de possunt)","studium, -i, n. : étude, occupation"),
+        w("tales","","adj",true,false,"accusatif pluriel masculin (épithète de animos)","talis, -e : tel"),
+        w("animos","","nom",false,false,"accusatif pluriel masculin (COD de facere)","animus, -i, m. : cœur, esprit, caractère"),
+        w("facere","","verbe",false,false,"infinitif présent","facio, facere, feci, factum : faire"),
+        w("possunt","?","verbe",false,false,"indicatif présent, 3ᵉ pers. du pluriel","possum, posse, potui : pouvoir")
+      ],
+      notes: [
+        { after:3, num:7, free:true, text:"tales : « de tels »." },
+        { after:5, num:"a", text:"facere est ici causatif (« rendre tel ») : il se construit avec un double accusatif, animos (COD) et tales (attribut du COD)." }
+      ],
+      ref:"Est-ce que les études libérales peuvent créer de tels cœurs ?"
+    },
+    {
+      words: [
+        w("Temperantia","","nom",true,false,"nominatif singulier féminin (sujet)","temperantia, -ae, f. : tempérance, modération"),
+        w("voluptatibus","","nom",false,false,"datif pluriel féminin (COI de imperat)","voluptas, voluptatis, f. : plaisir"),
+        w("imperat",":","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","impero, imperare, imperavi, imperatum : commander"),
+        w("alias","","adj",true,true,"accusatif pluriel féminin (COD de odit ; sous-entendu voluptates)","alius, alia, aliud : autre"),
+        w("odit",",","verbe",true,false,"parfait à sens de présent, 3ᵉ pers. du singulier","odi, odisse : haïr (verbe défectif, parfait à sens de présent)"),
+        w("atque","","invariable",false,false,"conjonction","et"),
+        w("abigit",",","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","abigo, abigere, abegi, abactum : repousser, chasser"),
+        w("alias","","adj",true,true,"accusatif pluriel féminin (COD de dispensat ; sous-entendu voluptates)","alius, alia, aliud : autre"),
+        w("dispensat","","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","dispenso, dispensare, dispensavi, dispensatum : doser, répartir"),
+        w("et","","invariable",false,false,"conjonction","et"),
+        w("ad","","invariable",false,false,"préposition + accusatif","à, vers"),
+        w("sanum","","adj",false,false,"accusatif singulier masculin (épithète de modum)","sanus, -a, -um : sain, raisonnable"),
+        w("modum","","nom",false,false,"accusatif singulier masculin (COD de ad)","modus, -i, m. : mesure, manière, limite"),
+        w("redigit",",","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","redigo, redigere, redegi, redactum : ramener, réduire"),
+        w("nec","","invariable",false,false,"conjonction","et... ne... pas"),
+        w("umquam","","invariable",false,false,"adverbe","jamais"),
+        w("ad","","invariable",false,false,"préposition + accusatif","à, vers"),
+        w("voluptates","","nom",false,false,"accusatif pluriel féminin (COD de ad)","voluptas, voluptatis, f. : plaisir"),
+        w("propter","","invariable",false,false,"préposition + accusatif","à cause de, pour"),
+        w("voluptates","","nom",false,false,"accusatif pluriel féminin (COD de propter)","voluptas, voluptatis, f. : plaisir"),
+        w("venit",".","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","venio, venire, veni, ventum : venir")
+      ],
+      notes: [
+        { after:1, num:8, free:true, text:"impero se construit avec le datif." },
+        { after:3, num:9, free:true, text:"alias… alias : « les unes… les autres » (sous-entendu : voluptates)." },
+        { after:4, num:10, free:true, text:"odit : forme de parfait, mais sens de présent : « elle hait »." },
+        { after:13, num:"a", text:"redigit se construit avec ad + accusatif (ad sanum modum), complément de but." },
+        { after:20, num:"b", text:"venit, comme tous les verbes de cette phrase, a pour sujet sous-entendu Temperantia." }
+      ],
+      ref:"La tempérance commande aux plaisirs : elle hait et repousse les uns, elle dose et ramène les autres à une juste mesure, et jamais elle ne va vers les plaisirs à cause des plaisirs eux-mêmes."
+    },
+    {
+      words: [
+        w("Scit",":","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","scio, scire, scivi, scitum : savoir"),
+        w("optimus","","adj",false,false,"nominatif singulier masculin, superlatif (épithète de modus)","bonus, -a, -um (superlatif : optimus) : bon"),
+        w("modus","","nom",false,false,"nominatif singulier masculin (sujet de est)","modus, -i, m. : mesure, manière, limite"),
+        w("cupitorum","","verbe",true,false,"participe substantivé, génitif pluriel neutre (complément du nom de modus)","cupio, cupere, cupivi, cupitum : désirer"),
+        w("est","","verbe",false,false,"indicatif présent, 3ᵉ pers. du singulier (verbe « être »)","sum, esse, fui : être"),
+        w("non","","invariable",false,false,"adverbe","pas"),
+        w("quantum","","invariable",true,false,"pronom-adverbe relatif, accusatif singulier neutre","autant que"),
+        w("vis",",","verbe",true,false,"indicatif présent, 2ᵉ pers. du singulier (volo)","volo, velle, volui : vouloir"),
+        w("sed","","invariable",false,false,"conjonction","mais"),
+        w("quantum","","invariable",true,false,"pronom-adverbe relatif, accusatif singulier neutre","autant que"),
+        w("debes","","verbe",false,false,"indicatif présent actif, 2ᵉ pers. du singulier","debeo, debere, debui, debitum : devoir"),
+        w("sumere",".","verbe",false,false,"infinitif présent","sumo, sumere, sumpsi, sumptum : prendre")
+      ],
+      notes: [
+        { after:2, num:"a", text:"modus, sujet de est, est encadré par son épithète optimus et son complément du nom cupitorum." },
+        { after:11, num:11, free:true, text:"non quantum vis, sed quantum debes sumere : « prendre non pas autant que tu veux, mais autant que tu dois »." }
+      ],
+      ref:"Elle sait : la meilleure mesure des choses désirées, c'est d'en prendre non pas autant qu'on veut, mais autant qu'on doit."
+    },
+    {
+      words: [
+        w("Humanitas","","nom",true,false,"nominatif singulier féminin (sujet)","humanitas, humanitatis, f. : humanité, bonté"),
+        w("vetat","","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","veto, vetare, vetui, vetitum : interdire"),
+        w("superbum","","adj",true,false,"accusatif singulier masculin (attribut de l'infinitive esse)","superbus, -a, -um : orgueilleux"),
+        w("esse",",","verbe",false,false,"infinitif présent","sum, esse, fui : être"),
+        w("adversus","","invariable",true,false,"préposition + accusatif","envers, à l'égard de"),
+        w("socios",",","nom",false,false,"accusatif pluriel masculin (COD de adversus)","socius, -i, m. : compagnon, allié"),
+        w("vetat","","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","veto, vetare, vetui, vetitum : interdire"),
+        w("amarum",";","adj",true,false,"accusatif singulier masculin (attribut d'un infinitif esse sous-entendu)","amarus, -a, -um : amer, dur"),
+        w("verbis",",","nom",false,false,"ablatif pluriel neutre (complément de moyen de praestat)","verbum, -i, n. : mot, parole"),
+        w("rebus",",","nom",false,true,"ablatif pluriel féminin (complément de moyen de praestat)","res, rei, f. : chose, fait"),
+        w("adfectibus","","nom",true,false,"ablatif pluriel masculin (complément de moyen de praestat)","adfectus, -us, m. : sentiment, disposition"),
+        w("comem","","adj",true,false,"accusatif singulier féminin (épithète de se)","comis, -e : aimable, accueillant"),
+        w("se","","invariable",false,false,"pronom réfléchi, accusatif singulier (COD de praestat ; = Humanitas)","se"),
+        w("facilemque","","adj",false,false,"accusatif singulier féminin ; -que = « et » (épithète de se, coordonné à comem)","facilis, -e : facile, accommodant"),
+        w("omnibus","","invariable",false,true,"datif pluriel (COI de praestat)","à tous"),
+        w("praestat",";","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du singulier","praesto, praestare, praestiti, praestitum : montrer, fournir, se montrer"),
+        w("nullum","","adj",false,false,"accusatif singulier neutre (épithète de malum)","nullus, -a, -um : aucun"),
+        w("alienum","","adj",true,false,"accusatif singulier neutre (épithète de malum)","alienus, -a, -um : étranger, d'autrui"),
+        w("malum","","nom",false,true,"accusatif singulier neutre (COD de putat)","malum, -i, n. : mal, malheur"),
+        w("putat",",","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","puto, putare, putavi, putatum : penser, estimer"),
+        w("bonum","","nom",false,true,"accusatif singulier neutre (COD de amat)","bonum, -i, n. : bien, avantage"),
+        w("suum","","adj",false,false,"adjectif possessif, accusatif singulier neutre (épithète de bonum)","suus, -a, -um : son, le sien"),
+        w("maxime","","invariable",true,false,"adverbe","le plus, surtout"),
+        w("amat",".","verbe",false,false,"indicatif présent actif, 3ᵉ pers. du singulier","amo, amare, amavi, amatum : aimer")
+      ],
+      notes: [
+        { after:3, num:12, free:true, text:"vetat superbum esse : « elle interdit d'être orgueilleux »." },
+        { after:7, num:"a", text:"vetat est répété (anaphore) : chacune des deux occurrences introduit sa propre proposition infinitive (superbum esse, puis amarum [esse] sous-entendu)." },
+        { after:10, num:"b", text:"verbis, rebus, adfectibus : trois ablatifs de moyen juxtaposés (asyndète), tous compléments de praestat." },
+        { after:12, num:13, free:true, text:"se praestat : « elle se montre »." },
+        { after:23, num:"c", text:"nullum... malum putat, bonum... amat : deux propositions juxtaposées, chacune avec son propre verbe (putat, amat) et son propre COD (malum, bonum), sujet commun Humanitas." }
+      ],
+      ref:"L'humanité interdit d'être orgueilleux envers ses semblables, elle interdit d'être dur ; par ses paroles, ses actes, ses sentiments, elle se montre accueillante et facile envers tous ; elle ne juge étranger aucun mal d'autrui, et chérit par-dessus tout ce bien qui est le sien."
+    },
+    {
+      words: [
+        w("Numquid","","invariable",true,false,"adverbe","est-ce que par hasard"),
+        w("liberalia","","adj",true,false,"nominatif pluriel neutre (épithète de studia)","liberalis, -e : libéral, digne d'un homme libre"),
+        w("studia","","nom",false,true,"nominatif pluriel neutre (sujet de praecipiunt)","studium, -i, n. : étude, occupation"),
+        w("tales","","adj",true,false,"accusatif pluriel masculin (épithète de mores)","talis, -e : tel"),
+        w("mores","","nom",true,false,"accusatif pluriel masculin (COD de praecipiunt)","mos, moris, m. : coutume ; (au pluriel) mœurs"),
+        w("praecipiunt","?","verbe",true,false,"indicatif présent actif, 3ᵉ pers. du pluriel","praecipio, praecipere, praecepi, praeceptum : enseigner, prescrire")
+      ],
+      notes: [
+        { after:3, num:7, free:true, text:"tales : « de tels »." },
+        { after:5, num:"a", text:"praecipiunt reprend, comme corroborant et facere plus haut, la même structure de question rhétorique introduite par Numquid." }
+      ],
+      ref:"Est-ce que les études libérales enseignent de telles mœurs ?"
+    },
+    {
+      words: [
+        w("Non","","invariable",false,false,"adverbe","pas"),
+        w("magis","","invariable",false,false,"adverbe","plus"),
+        w("quam","","invariable",false,false,"conjonction","que"),
+        w("simplicitatem",",","nom",true,false,"accusatif singulier féminin (COD d'un verbe sous-entendu : praecipiunt)","simplicitas, simplicitatis, f. : simplicité"),
+        w("quam","","invariable",false,false,"conjonction","que"),
+        w("modestiam","","nom",true,false,"accusatif singulier féminin (COD sous-entendu)","modestia, -ae, f. : modestie, retenue"),
+        w("ac","","invariable",false,false,"conjonction","et"),
+        w("moderationem",",","nom",true,false,"accusatif singulier féminin (COD sous-entendu)","moderatio, moderationis, f. : mesure, modération"),
+        w("non","","invariable",false,false,"adverbe","pas"),
+        w("magis","","invariable",false,false,"adverbe","plus"),
+        w("quam","","invariable",false,false,"conjonction","que"),
+        w("frugalitatem","","nom",true,false,"accusatif singulier féminin (COD sous-entendu)","frugalitas, frugalitatis, f. : frugalité, sobriété"),
+        w("ac","","invariable",false,false,"conjonction","et"),
+        w("parsimoniam",",","nom",true,false,"accusatif singulier féminin (COD sous-entendu)","parsimonia, -ae, f. : économie, parcimonie"),
+        w("non","","invariable",false,false,"adverbe","pas"),
+        w("magis","","invariable",false,false,"adverbe","plus"),
+        w("quam","","invariable",false,false,"conjonction","que"),
+        w("clementiam",".","nom",true,false,"accusatif singulier féminin (COD sous-entendu)","clementia, -ae, f. : clémence, indulgence")
+      ],
+      notes: [
+        { after:7, num:"a", text:"simplicitatem, modestiam, moderationem : trois compléments d'un même verbe sous-entendu (praecipiunt, phrase précédente), les deux derniers coordonnés par ac." },
+        { after:17, num:"b", text:"non magis quam..., répété trois fois (anaphore), scande l'énumération des six qualités, toutes à l'accusatif, COD du même verbe sous-entendu." }
+      ],
+      ref:"Pas plus que la simplicité, que la modestie et la mesure, pas plus que la frugalité et l'économie, pas plus que la clémence."
+    }
+    ]
+  }
+  ];
+
+  var RANKS = [
+    { min:70, title:"Patricien érudit", note:"Une fortune intacte et un latin solide : tu aurais pu t'asseoir au Sénat." },
+    { min:40, title:"Chevalier avisé", note:"Des indices choisis avec soin, sans excès : un ordre équestre bien tenu." },
+    { min:15, title:"Plébéien appliqué", note:"Tu as dû batailler pour chaque phrase, mais la traduction a tenu bon." },
+    { min:-Infinity, title:"Débiteur imprudent", note:"Ta bourse est vide — comme celle de bien des Romains après un bon repas." }
+  ];
+  var UNTRANSLATED_PENALTY = 20;
+
+  var SHOP = [
+    { name:"Un stilus de bronze (stylet pour tablette de cire)", price:10 },
+    { name:"Un pot d'atramentum (encre de qualité)", price:15 },
+    { name:"Des tabulae ceratae neuves (tablettes de cire)", price:25 },
+    { name:"Un calamus égyptien (plume de roseau)", price:35 },
+    { name:"Un volumen de papyrus fin (rouleau)", price:50 },
+    { name:"Un scrinium orné (coffret à rouleaux)", price:70 },
+    { name:"Une taberna scriptoria (ton propre atelier de scribe)", price:100 }
+  ];
+
+  var RANKS_GRC = [
+    { min:70, title:"Prophète d'Apollon", note:"Une bourse d'oboles presque intacte et un grec limpide : Apollon lui-même t'inspirerait." },
+    { min:40, title:"Prêtresse inspirée", note:"Des oracles choisis avec discernement : la flamme sacrée ne faiblit pas." },
+    { min:15, title:"Initiée du temple", note:"Tu as dû batailler pour chaque phrase, mais l'oracle a fini par parler." },
+    { min:-Infinity, title:"Pythie essoufflée", note:"Ta bourse d'oboles est vide — même les vapeurs sacrées n'y changeront rien." }
+  ];
+
+  var SHOP_GRC = [
+    { name:"Un trépied de bronze (pour rendre tes oracles)", price:10 },
+    { name:"Une coupe à libations", price:15 },
+    { name:"Des lauriers frais (feuilles à mâcher avant l'oracle)", price:25 },
+    { name:"Une tunique de prêtresse", price:35 },
+    { name:"Un trépied sacré au-dessus de la faille", price:50 },
+    { name:"Un autel personnel dans le temple", price:70 },
+    { name:"Ton propre sanctuaire à Delphes", price:100 }
+  ];
+  /* ============ FIN DE LA ZONE MODIFIABLE ============ */
+
+  var LANG_CONFIG = {
+    la: {
+      langLabel: "Latin",
+      protagoniste: PROTAGONISTE,
+      brandLines: ["Scribe à la place", "de " + PROTAGONISTE],
+      heroTitle: GAME_TITLE,
+      currencyAbbr: "HS",
+      currencyName: "sesterces",
+      currencySingular: "sesterce",
+      ranks: RANKS,
+      shop: SHOP,
+      shopTitle: "Chez le marchand de fournitures",
+      figureFn: titusFigureHTML,
+      introBlurb: PROTAGONISTE + ", vieux scribe du Forum, prend sa retraite — et c'est toi qui pourrais lui succéder. Pour cela, prouve que tu sais traduire un texte latin par toi-même : inscription, lettre, récit, extrait d'auteur… " + PROTAGONISTE + " peut encore te conseiller, contre quelques sesterces, mais chaque indice demandé est un aveu de faiblesse.",
+      budgetLine: "lecteur de latin",
+      rulesHelperLine: "Tu dois traduire un texte. Le scribe " + PROTAGONISTE + " peut encore t'aider, mais il faut le payer pour chaque indice que tu lui demanderas ! Tu peux récupérer 1/2 sesterce à chaque fois que tu encadres un verbe conjugué ou que tu trouves le cas d'un mot du premier coup ! Bonne chance à toi !",
+      rulesGoalLine: "Essaie de garder un maximum de sesterces : à la fin, ils te permettront de t'acheter le meilleur matériel de scribe — jusqu'à une véritable <em>taberna scriptoria</em> (un atelier de scribe) si tu es assez économe !"
+    },
+    grc: {
+      langLabel: "Grec ancien",
+      protagoniste: "la Pythie",
+      brandLines: ["L'oracle de", "la Pythie"],
+      heroTitle: "Deviens Prophète d'Apollon",
+      currencyAbbr: "ob.",
+      currencyName: "oboles",
+      currencySingular: "obole",
+      ranks: RANKS_GRC,
+      shop: SHOP_GRC,
+      shopTitle: "Chez le marchand de Delphes",
+      figureFn: pythiaFigureHTML,
+      introBlurb: "La Pythie, prêtresse du sanctuaire de Delphes, rend ses oracles depuis son trépied sacré — et c'est toi qui pourrais lui succéder. Pour cela, prouve que tu sais traduire un texte grec par toi-même : théâtre, poésie, récit… La Pythie peut encore te conseiller, contre quelques oboles, mais chaque indice demandé est un aveu de faiblesse.",
+      budgetLine: "lecteur de grec",
+      rulesHelperLine: "Tu dois traduire un texte. La Pythie peut encore t'aider, mais il faut la payer pour chaque indice que tu lui demanderas ! Tu peux récupérer 1/2 obole à chaque fois que tu encadres un verbe conjugué ou que tu trouves le cas d'un mot du premier coup ! Bonne chance à toi !",
+      rulesGoalLine: "Essaie de garder un maximum d'oboles : à la fin, elles te permettront de t'acheter le meilleur attirail de prêtresse — jusqu'à ton propre <em>sanctuaire à Delphes</em> si tu es assez économe !"
+    }
+  };
+  var currentLang = "la";
+  function L(){ return LANG_CONFIG[currentLang] || LANG_CONFIG.la; }
+  function loc(key){ return L()[key]; }
+  function setLang(lang){ currentLang = LANG_CONFIG[lang] ? lang : "la"; }
+
+  var TITRE_TEXTE, TEASER_TEXTE, SENTENCES, STORAGE_KEY;
+  var PRICE_MULT = 1;
+  var RARE_VOCAB_BOX = false;
+  var ACTIVE_TEXT_KEY = "sesterces-oboles-active-text";
+
+  function loadTextById(id){
+    var t = TEXTES.find(function(x){ return x.id===id; });
+    if(!t) return false;
+    setLang(t.lang || "la");
+    TITRE_TEXTE = t.titre;
+    TEASER_TEXTE = t.teaser;
+    SENTENCES = t.sentences;
+    PRICE_MULT = t.priceMult || 1;
+    RARE_VOCAB_BOX = !!t.rareVocabBox;
+    STORAGE_KEY = "sesterces-" + slugify(t.id) + "-v1";
+    return true;
+  }
+  function loadActiveTextId(){
+    try{ return localStorage.getItem(ACTIVE_TEXT_KEY) || null; }catch(e){ return null; }
+  }
+  function saveActiveTextId(id){
+    try{ localStorage.setItem(ACTIVE_TEXT_KEY, id); }catch(e){}
+  }
+
+  var CASES = [
+    { key:"nom", label:"Nominatif", abbr:"N" },
+    { key:"voc", label:"Vocatif", abbr:"Vo" },
+    { key:"acc", label:"Accusatif", abbr:"Ac" },
+    { key:"gen", label:"Génitif", abbr:"Gé" },
+    { key:"dat", label:"Datif", abbr:"Da" },
+    { key:"abl", label:"Ablatif", abbr:"Ab" }
+  ];
+  function getCaseFromGrammar(g){
+    var s = (g||"").toLowerCase();
+    if(s.indexOf("nominatif")>-1) return "nom";
+    if(s.indexOf("vocatif")>-1) return "voc";
+    if(s.indexOf("accusatif")>-1) return "acc";
+    if(s.indexOf("nitif")>-1) return "gen";
+    if(s.indexOf("datif")>-1) return "dat";
+    if(s.indexOf("ablatif")>-1) return "abl";
+    return null;
+  }
+  function isConjugatedVerb(word){
+    if(word.cls!=="verbe") return false;
+    var g = (word.grammar||"").toLowerCase();
+    return g.indexOf("infinitif")===-1 && g.indexOf("participe")===-1 && g.indexOf("gérondif")===-1;
+  }
+  var REWARD = 0.5;
+
+  var defaultState = function(){
+    return { budget: START_BUDGET, boughtG:{}, boughtV:{}, boughtNote:{}, refViewed:{}, validated:{}, answers:{}, annotations:{}, current:0, lastSpent:null, name:"", mode:null };
+  };
+  var activeTextId = null;
+  var state = defaultState();
+  var pendingDelta = null;
+  var activeTool = null; // "color:nom" | "frame" | "erase" | null
+  var screen = "choice"; // choice | intro | rules | game | summary
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if(typeof parsed.budget !== "number") return defaultState();
+      if(!parsed.annotations) parsed.annotations = {};
+      if(!parsed.validated) parsed.validated = {};
+      if(typeof parsed.mode === "undefined") parsed.mode = "peritus";
+      return parsed;
+    }catch(e){ return defaultState(); }
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function renderPurse(){
+    var el = document.getElementById("purse");
+    var textEl = document.getElementById("purseText");
+    el.setAttribute("aria-label", "Ta bourse : " + fmt(state.budget) + " " + loc('currencyName'));
+    var deltaHTML = "";
+    if(pendingDelta){
+      deltaHTML = pendingDelta > 0
+        ? '<span class="delta gain" aria-hidden="true">+' + fmt(pendingDelta) + '</span>'
+        : '<span class="delta" aria-hidden="true">&minus;' + fmt(-pendingDelta) + '</span>';
+    }
+    textEl.innerHTML = '<span class="amt">' + fmt(state.budget) + '<abbr title="' + esc(loc('currencyName')) + '">' + esc(loc('currencyAbbr')) + '</abbr></span>' + deltaHTML;
+    pendingDelta = null;
+
+    var coinRow = document.getElementById("coinRow");
+    if(coinRow.children.length === 0){
+      for(var i=0;i<10;i++){
+        var dot = document.createElement("span");
+        dot.className = "coin-dot";
+        coinRow.appendChild(dot);
+      }
+    }
+    var litCount = Math.max(0, Math.min(10, Math.ceil(state.budget/10)));
+    Array.prototype.forEach.call(coinRow.children, function(dot, i){
+      dot.classList.toggle("spent", i >= litCount);
+    });
+  }
+
+  function gKey(si,wi){ return si+"-"+wi; }
+  function isDone(i){ return !!(state.validated[i] || state.refViewed[i]); }
+
+  function adjustBudget(delta){
+    state.budget = roundHalf(state.budget + delta);
+    pendingDelta = delta;
+  }
+  function spend(price){
+    adjustBudget(-price);
+    state.lastSpent = price;
+  }
+  function reward(amount){
+    adjustBudget(amount);
+  }
+
+  function flyToPurse(originRect, amount){
+    var purseIcon = document.getElementById("purseIcon");
+    if(!purseIcon || !originRect) return;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var toRect = purseIcon.getBoundingClientRect();
+    if(reduceMotion) return;
+    var el = document.createElement("div");
+    el.className = "flying-coin";
+    el.textContent = "+" + fmt(amount);
+    var fromX = originRect.left + originRect.width/2;
+    var fromY = originRect.top + originRect.height/2;
+    var toX = toRect.left + toRect.width/2;
+    var toY = toRect.top + toRect.height/2;
+    el.style.transform = "translate(" + fromX + "px," + fromY + "px)";
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.style.transform = "translate(" + toX + "px," + toY + "px) scale(.5)";
+        el.style.opacity = "0";
+      });
+    });
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 820);
+  }
+
+  function buyG(si, wi){
+    var word = SENTENCES[si].words[wi];
+    var price = priceG(word);
+    if(state.budget < price || state.boughtG[gKey(si,wi)]) return;
+    spend(price);
+    state.boughtG[gKey(si,wi)] = true;
+    saveState(); render();
+  }
+  function buyV(si, wi){
+    var word = SENTENCES[si].words[wi];
+    var price = priceV(word);
+    if(state.budget < price || state.boughtV[gKey(si,wi)]) return;
+    spend(price);
+    state.boughtV[gKey(si,wi)] = true;
+    saveState(); render();
+  }
+  function buyNote(si, ni){
+    var key = gKey(si,ni);
+    if(state.boughtNote[key]) { render(); flashNote(key); return; }
+    var sPrice = syntaxPrice();
+    if(state.budget < sPrice) return;
+    spend(sPrice);
+    state.boughtNote[key] = true;
+    saveState(); render();
+    flashNote(key);
+  }
+  function flashNote(key){
+    setTimeout(function(){
+      var row = document.getElementById("note-"+key);
+      if(row){
+        row.scrollIntoView({behavior:"smooth", block:"nearest"});
+        row.classList.remove("note-flash"); void row.offsetWidth; row.classList.add("note-flash");
+      }
+    }, 10);
+  }
+
+  function tariffCardHTML(){
+    var gCourantNonHom = priceG({cls:"nom",rare:false,hom:false});
+    var gCourantHom = priceG({cls:"nom",rare:false,hom:true});
+    var gRareNonHom = priceG({cls:"nom",rare:true,hom:false});
+    var gRareHom = priceG({cls:"nom",rare:true,hom:true});
+    var gVerbeCourant = priceG({cls:"verbe",rare:false});
+    var gVerbeRare = priceG({cls:"verbe",rare:true});
+    var vCourant = priceV({rare:false});
+    var vRare = priceV({rare:true});
+    var ab = loc('currencyAbbr');
+    return '<details class="card tarif-details"><summary>Le tarif des indices <span class="chev" aria-hidden="true">&#9656;</span></summary>'
+      + '<div class="scroll-x"><table class="tarif"><tbody>'
+      + '<tr><td>Grammaire (G) — mot courant, cas simple</td><td>' + fmt(gCourantNonHom) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Grammaire (G) — mot courant, cas multiple</td><td>' + fmt(gCourantHom) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Grammaire (G) — mot rare, cas simple</td><td>' + fmt(gRareNonHom) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Grammaire (G) — mot rare, cas multiple</td><td>' + fmt(gRareHom) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Grammaire (G) — verbe ou mot invariable, courant / rare</td><td>' + fmt(gVerbeCourant) + ' / ' + fmt(gVerbeRare) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Vocabulaire (V) — mot courant</td><td>' + fmt(vCourant) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Vocabulaire (V) — mot rare</td><td>' + fmt(vRare) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Aide de syntaxe (chiffre en exposant)</td><td>' + fmt(syntaxPrice()) + ' ' + ab + '</td></tr>'
+      + '<tr><td>Traduction de référence de la phrase</td><td>' + fmt(REF_PRICE) + ' ' + ab + '</td></tr>'
+      + '</tbody></table></div>'
+      + '</details>';
+  }
+
+  function titusFigureHTML(){
+    return '<svg class="fig" viewBox="0 0 240 350" role="img" aria-label="' + esc(PROTAGONISTE) + ', jeune Romain en tunique rouge, une bourse de sesterces dans une main et un rouleau dans l\'autre">'
+      + '<g class="fig-figure">'
+      + '<ellipse cx="120" cy="336" rx="86" ry="8" fill="#000" opacity=".12"/>'
+      + '<path d="M42 316 L198 316 L190 336 L50 336 Z" fill="#B9C0CC"/>'
+      + '<ellipse cx="120" cy="316" rx="78" ry="11" fill="#DDE2EA"/>'
+      + '<text x="120" y="330" text-anchor="middle" font-family="Josefin Sans,Trebuchet MS,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="3.5" fill="#46506A">' + esc(PROTAGONISTE).toUpperCase().replace(/U/g,"V") + '</text>'
+      + '<ellipse cx="120" cy="313" rx="46" ry="6" fill="#000" opacity=".16"/>'
+      + '<rect x="97" y="248" width="17" height="60" rx="8" fill="#E0AE84"/>'
+      + '<rect x="126" y="248" width="17" height="60" rx="8" fill="#E0AE84"/>'
+      + '<path d="M90 311 Q90 302 100 302 L116 302 Q122 304 121 311 Z" fill="#6B4423"/>'
+      + '<path d="M150 311 Q150 302 140 302 L124 302 Q118 304 119 311 Z" fill="#6B4423"/>'
+      + '<path d="M98 288 L113 293 M98 278 L113 283 M142 288 L127 293 M142 278 L127 283" stroke="#6B4423" stroke-width="2.5" stroke-linecap="round" fill="none"/>'
+      + '<rect x="111" y="98" width="18" height="30" rx="7" fill="#CB9870"/>'
+      + '<path d="M86 126 Q120 116 154 126 L164 258 Q120 270 76 258 Z" fill="#A3301F"/>'
+      + '<path d="M104 210 Q101 236 106 264 M138 212 Q142 238 135 265" stroke="#7E2316" stroke-width="2" fill="none" opacity=".55"/>'
+      + '<path d="M77 250 L163 250 L164 258 Q120 270 76 258 Z" fill="#D6A94A"/>'
+      + '<path d="M76 142 Q58 168 63 196" stroke="#E0AE84" stroke-width="13" stroke-linecap="round" fill="none"/>'
+      + '<path d="M164 142 Q184 160 186 182" stroke="#E0AE84" stroke-width="13" stroke-linecap="round" fill="none"/>'
+      + '<path d="M84 126 L66 140 Q62 152 72 160 L90 146 Z" fill="#A3301F"/>'
+      + '<path d="M156 126 L174 140 Q178 152 168 160 L150 146 Z" fill="#A3301F"/>'
+      + '<path d="M103 124 Q120 118 137 124 L120 146 Z" fill="#E0AE84"/>'
+      + '<rect x="80" y="196" width="80" height="10" rx="2" fill="#3A2A1A"/>'
+      + '<rect x="113" y="193.5" width="14" height="15" rx="2" fill="#C48A1D" stroke="#8F6210" stroke-width="2"/>'
+      + '<g class="fig-scroll" transform="rotate(14 188 170)">'
+      + '<rect x="180" y="132" width="16" height="76" rx="3" fill="#F1E6C8" stroke="#C9B98E"/>'
+      + '<rect x="177" y="128" width="22" height="7" rx="3.5" fill="#8A5D0E"/>'
+      + '<rect x="177" y="205" width="22" height="7" rx="3.5" fill="#8A5D0E"/>'
+      + '<path d="M184 146 H192 M184 154 H192 M184 162 H190 M184 170 H192 M184 178 H189" stroke="#8E7F5A" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</g>'
+      + '<circle cx="186" cy="184" r="7.5" fill="#E0AE84"/>'
+      + '<circle cx="63" cy="199" r="7.5" fill="#E0AE84"/>'
+      + '<g class="fig-pouch">'
+      + '<path d="M63 205 Q46 214 47 232 Q48 247 63 248 Q78 247 79 232 Q80 214 63 205 Z" fill="#8A5A2B"/>'
+      + '<path d="M54 207 Q63 214 72 207 L70 212 Q63 217 56 212 Z" fill="#6B4423"/>'
+      + '<text x="63" y="237" text-anchor="middle" font-family="Josefin Sans,Trebuchet MS,Arial,sans-serif" font-size="12" font-weight="700" fill="#F3D98B">HS</text>'
+      + '</g>'
+      + '<circle cx="87" cy="80" r="5.5" fill="#E0AE84"/>'
+      + '<circle cx="153" cy="80" r="5.5" fill="#E0AE84"/>'
+      + '<circle cx="120" cy="78" r="29" fill="#E7B88E"/>'
+      + '<path d="M91 76 Q89 46 120 45 Q151 46 149 76 Q146 62 132 59 Q120 66 108 59 Q94 62 91 76 Z" fill="#3B2A20"/>'
+      + '<path d="M104 74 Q110 70 116 73 M124 73 Q130 70 136 74" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="110" cy="82" r="3.2" fill="#2B1F18"/>'
+      + '<circle cx="130" cy="82" r="3.2" fill="#2B1F18"/>'
+      + '<path d="M120 84 Q117 91 121 92" stroke="#BE8A62" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+      + '<path d="M111 98 Q120 105 129 98" stroke="#8A3B2B" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="100" cy="93" r="5" fill="#D9776A" opacity=".25"/>'
+      + '<circle cx="140" cy="93" r="5" fill="#D9776A" opacity=".25"/>'
+      + '</g>'
+      + '</svg>';
+  }
+
+  function pythiaFigureHTML(){
+    return '<svg class="fig" viewBox="0 0 240 350" role="img" aria-label="La Pythie, prêtresse de Delphes assise sur son trépied, une branche de laurier à la main">'
+      + '<g class="fig-figure">'
+      + '<ellipse cx="120" cy="336" rx="86" ry="8" fill="#000" opacity=".12"/>'
+      + '<path d="M42 316 L198 316 L190 336 L50 336 Z" fill="#B9C0CC"/>'
+      + '<ellipse cx="120" cy="316" rx="78" ry="11" fill="#DDE2EA"/>'
+      + '<text x="120" y="330" text-anchor="middle" font-family="Josefin Sans,Trebuchet MS,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="3.5" fill="#46506A">&#928;&#933;&#920;&#921;&#913;</text>'
+      + '<ellipse cx="120" cy="313" rx="46" ry="6" fill="#000" opacity=".16"/>'
+      + '<path class="fig-smoke" d="M100 300 Q92 270 104 250 Q112 236 102 220" stroke="#C9D0DA" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>'
+      + '<path class="fig-smoke" d="M140 300 Q150 268 138 246 Q130 232 142 214" stroke="#C9D0DA" stroke-width="6" stroke-linecap="round" fill="none" opacity=".4" style="animation-delay:1.4s"/>'
+      + '<path d="M80 300 L112 215" stroke="#8A5D0E" stroke-width="7" stroke-linecap="round"/>'
+      + '<path d="M160 300 L128 215" stroke="#8A5D0E" stroke-width="7" stroke-linecap="round"/>'
+      + '<path d="M120 300 L120 210" stroke="#6E4A10" stroke-width="7" stroke-linecap="round"/>'
+      + '<ellipse cx="120" cy="212" rx="38" ry="10" fill="#C48A1D" stroke="#8F6210" stroke-width="2"/>'
+      + '<path d="M86 214 Q120 196 154 214 L162 262 Q120 284 78 262 Z" fill="#F1E6C8" stroke="#C9B98E" stroke-width="2"/>'
+      + '<path d="M96 222 Q120 234 144 222" stroke="#C9B98E" stroke-width="2" fill="none"/>'
+      + '<path d="M90 230 L112 272 M150 230 L128 272" stroke="#5C4A91" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>'
+      + '<path d="M86 220 Q64 232 60 256" stroke="#E0AE84" stroke-width="12" stroke-linecap="round" fill="none"/>'
+      + '<path d="M154 220 Q178 230 184 250" stroke="#E0AE84" stroke-width="12" stroke-linecap="round" fill="none"/>'
+      + '<g transform="translate(178,236)"><g class="fig-laurel">'
+      + '<path d="M0 0 L26 -10" stroke="#5C7A3C" stroke-width="3" stroke-linecap="round"/>'
+      + '<ellipse cx="6" cy="-3" rx="5" ry="2.4" fill="#6F9A4C" transform="rotate(-20 6 -3)"/>'
+      + '<ellipse cx="13" cy="-6" rx="5" ry="2.4" fill="#6F9A4C" transform="rotate(-20 13 -6)"/>'
+      + '<ellipse cx="20" cy="-9" rx="5" ry="2.4" fill="#6F9A4C" transform="rotate(-20 20 -9)"/>'
+      + '</g></g>'
+      + '<rect x="111" y="178" width="18" height="26" rx="7" fill="#E0AE84"/>'
+      + '<circle cx="120" cy="160" r="27" fill="#E7B88E"/>'
+      + '<path d="M93 158 Q90 128 120 126 Q150 128 147 158 Q150 172 140 182 Q146 160 120 152 Q94 160 100 182 Q90 172 93 158 Z" fill="#2E2420"/>'
+      + '<path d="M96 138 Q120 126 144 138" stroke="#5C7A3C" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="102" cy="134" rx="4" ry="2" fill="#6F9A4C" transform="rotate(-25 102 134)"/>'
+      + '<ellipse cx="112" cy="129" rx="4" ry="2" fill="#6F9A4C" transform="rotate(-10 112 129)"/>'
+      + '<ellipse cx="128" cy="129" rx="4" ry="2" fill="#6F9A4C" transform="rotate(10 128 129)"/>'
+      + '<ellipse cx="138" cy="134" rx="4" ry="2" fill="#6F9A4C" transform="rotate(25 138 134)"/>'
+      + '<path d="M104 162 Q109 159 114 162" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<path d="M126 162 Q131 159 136 162" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<path d="M113 176 Q120 180 127 176" stroke="#8A3B2B" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      + '<circle cx="100" cy="167" r="5" fill="#D9776A" opacity=".2"/>'
+      + '<circle cx="140" cy="167" r="5" fill="#D9776A" opacity=".2"/>'
+      + '</g>'
+      + '</svg>';
+  }
+
+  var NIVEAU_ORDER = ["6e","5e","4e","3e","HK","L2","L3"];
+  function choiceColumnHTML(lang){
+    var cfg = LANG_CONFIG[lang];
+    var texts = TEXTES.filter(function(t){ return (t.lang||"la")===lang; }).sort(function(a,b){
+      return NIVEAU_ORDER.indexOf(a.niveau) - NIVEAU_ORDER.indexOf(b.niveau);
+    });
+    var cards = texts.map(function(t){
+      return '<button type="button" class="text-card" data-choose="' + esc(t.id) + '">'
+        + (t.niveau ? '<span class="tag">' + esc(t.niveau) + '</span>' : '')
+        + (t.auteur ? '<span class="text-card-auteur">' + esc(t.auteur) + '</span>' : '')
+        + '<span class="text-card-titre">' + esc(t.titre) + '</span>'
+        + '</button>';
+    }).join("");
+    return '<div class="home-col">'
+      + '<div class="home-col-fig">' + cfg.figureFn() + '</div>'
+      + '<h2>' + esc(cfg.langLabel) + '</h2>'
+      + '<p class="lead muted">' + esc(cfg.introBlurb) + '</p>'
+      + '<div class="text-cards">' + (cards || '<p class="hint">Aucun texte pour l\'instant.</p>') + '</div>'
+      + '</div>';
+  }
+  function choiceHTML(){
+    return '<div class="meta">Choisis ta langue et ton texte</div>'
+      + '<h1 style="margin-top:6px">Quel défi relèves-tu ?</h1>'
+      + '<div class="home-grid">' + choiceColumnHTML("la") + choiceColumnHTML("grc") + '</div>';
+  }
+
+  function introHTML(){
+    var modeCards = MODES.map(function(m){
+      return '<button type="button" class="text-card" data-mode="' + esc(m.id) + '">'
+        + '<span class="text-card-titre">' + esc(m.nom) + ' <span class="hint" style="display:inline">— ' + esc(m.sous_titre) + '</span></span>'
+        + '<span class="hint">' + esc(m.desc) + '</span>'
+        + '</button>';
+    }).join("");
+    return '<div class="hero"><div>'
+      + '<h1>' + esc(loc('heroTitle')) + '</h1>'
+      + '<p class="lead">Le texte à traduire pour prouver ta valeur : <strong>' + esc(TITRE_TEXTE) + '</strong>.</p>'
+      + '<p class="lead muted">Tu disposes de <strong>' + fmt(START_BUDGET) + ' ' + esc(loc('currencyName')) + ' (' + esc(loc('currencyAbbr')) + ')</strong>. Traduis le texte phrase par phrase et dépense le moins possible : ce qu\'il t\'en restera à la fin dira quel ' + esc(loc('budgetLine')) + ' tu es.</p>'
+      + '</div>' + loc('figureFn')() + '</div>'
+      + '<section class="card">'
+      + '<label class="field"><span>Ton prénom (pour le récapitulatif)</span><input type="text" id="nomInput" autocomplete="off" value="' + esc(state.name) + '" style="width:100%;max-width:300px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)"></label>'
+      + '</section>'
+      + '<section class="card"><h2>Choisis ton parcours</h2>'
+      + '<div class="text-cards">' + modeCards + '</div>'
+      + (TEXTES.length>1 ? '<div class="row"><button class="btn quiet" id="changeTextBtn" type="button">Changer de texte</button></div>' : '')
+      + '</section>';
+  }
+
+  function demoWordHTML(core, gText, vText, uid){
+    var gId = "demoG" + uid, vId = "demoV" + uid;
+    return '<span class="word-unit">'
+      + '<span class="word-text"><span class="word-core" style="cursor:default">' + esc(core) + '</span></span>'
+      + '<span class="chip-row">'
+      + '<button type="button" class="chip" onclick="var e=document.getElementById(\'' + gId + '\');e.hidden=!e.hidden;">G</button>'
+      + '<button type="button" class="chip" onclick="var e=document.getElementById(\'' + vId + '\');e.hidden=!e.hidden;">V</button>'
+      + '</span>'
+      + '<span class="reveal-row">'
+      + '<span class="reveal-tag g" id="' + gId + '" hidden>' + esc(gText) + '</span>'
+      + '<span class="reveal-tag v" id="' + vId + '" hidden>' + esc(vText) + '</span>'
+      + '</span>'
+      + '</span>';
+  }
+
+  var DEMO_WORDS = {
+    la: [
+      ["Quintus", "nominatif singulier masculin (nom propre)", "Quintus"],
+      ["scriba", "nominatif singulier masculin (attribut du sujet)", "le scribe"],
+      ["est", "indicatif présent, 3ᵉ pers. du singulier (verbe « être »)", "est"],
+      ["stilum", "accusatif singulier masculin (COD)", "le stylet, la plume"],
+      ["habet", "indicatif présent actif, 3ᵉ pers. du singulier", "a, possède"]
+    ],
+    grc: [
+      ["ἡ", "nominatif singulier féminin (article défini)", "la"],
+      ["Πυθία", "nominatif singulier féminin (nom propre, sujet)", "la Pythie"],
+      ["σοφή", "nominatif singulier féminin (attribut du sujet)", "sage"],
+      ["ἐστιν", "indicatif présent, 3ᵉ pers. du singulier (verbe « être »)", "est"]
+    ]
+  };
+
+  function rulesHTML(){
+    var demoWords = (DEMO_WORDS[currentLang] || DEMO_WORDS.la).map(function(w3, i){
+      return demoWordHTML(w3[0], w3[1], w3[2], i);
+    }).join("");
+    var curMode = MODES.find(function(m){ return m.id===state.mode; });
+    var hasFreeNotes = SENTENCES.some(function(s){ return s.notes.some(function(n){ return n.free; }); });
+    var noteRows = hasFreeNotes
+      ? '<tr><td><span class="swatch frame-tool" style="border-radius:50%;cursor:default">1</span></td><td>Chiffres en exposant : note déjà donnée, gratuite</td></tr>'
+        + '<tr><td><span class="swatch frame-tool" style="border-radius:50%;cursor:default">a</span></td><td>Lettres en exposant : aide à la traduction (' + fmt(syntaxPrice()) + ' ' + loc('currencyAbbr') + ')</td></tr>'
+      : '<tr><td><span class="swatch frame-tool" style="border-radius:50%;cursor:default">1</span></td><td>Chiffres en exposant : une aide à la traduction (' + fmt(syntaxPrice()) + ' ' + loc('currencyAbbr') + ')</td></tr>';
+    return '<div class="meta">Consignes' + (curMode ? ' · Parcours ' + esc(curMode.nom) : '') + '</div>'
+      + '<h1 style="margin-top:6px">Avant de commencer</h1>'
+      + '<p class="lead">' + loc('rulesHelperLine') + '</p>'
+      + '<section class="card"><table class="tarif" style="margin-top:0">'
+      + '<tbody>'
+      + '<tr><td style="width:3.2rem"><span class="swatch frame-tool" style="border-radius:50%;cursor:default">G</span></td><td>Identification de la forme du mot : cas, temps, personne, etc.</td></tr>'
+      + '<tr><td><span class="swatch frame-tool" style="border-radius:50%;cursor:default">V</span></td><td>Vocabulaire : le sens du mot</td></tr>'
+      + noteRows
+      + '</tbody></table></section>'
+      + '<section class="card"><h2>Exemple : entraîne-toi</h2>'
+      + '<p class="hint">Clique sur les pastilles pour voir comment elles fonctionnent — c\'est un exemple, ça ne coûte rien.</p>'
+      + '<div class="sentence-flow" style="margin-top:10px">' + demoWords + '</div>'
+      + '<p class="hint" style="margin-top:14px">' + loc('rulesGoalLine') + '</p>'
+      + '<div class="row"><button class="btn primary" id="beginBtn" type="button">Commencer la traduction</button></div>'
+      + '</section>'
+      + tariffCardHTML();
+  }
+
+  function esc(s){ return String(s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  function pipsHTML(){
+    var out = '<div class="pips" role="group" aria-label="Progression">';
+    SENTENCES.forEach(function(_, i){
+      out += '<button type="button" class="pip' + (i===state.current?" cur":"") + (isDone(i)?" done":"") + '" data-goto="' + i + '" aria-label="Phrase ' + (i+1) + '"></button>';
+    });
+    out += '<button type="button" class="pip final" id="finalPip" aria-label="Bilan final">&#127963;</button>';
+    out += '</div>';
+    return out;
+  }
+
+  function annotateBarHTML(){
+    var out = '<div class="annotate-bar" role="group" aria-label="Palette de repérage">'
+      + '<span class="annotate-label">Repère-toi :</span>';
+    CASES.forEach(function(c){
+      out += '<button type="button" class="swatch swatch-' + c.key + '" data-tool="color:' + c.key + '" title="' + c.label + '" aria-pressed="' + (activeTool==="color:"+c.key) + '">' + c.abbr + '</button>';
+    });
+    out += '<button type="button" class="swatch frame-tool" data-tool="frame" title="Encadrer le verbe" aria-pressed="' + (activeTool==="frame") + '">V</button>';
+    out += '<button type="button" class="swatch bracket-tool" data-tool="bracketOpen" title="Ouvrir un crochet avant le mot (pour délimiter une proposition)" aria-pressed="' + (activeTool==="bracketOpen") + '">[</button>';
+    out += '<button type="button" class="swatch bracket-tool" data-tool="bracketClose" title="Fermer un crochet après le mot" aria-pressed="' + (activeTool==="bracketClose") + '">]</button>';
+    out += '<button type="button" class="swatch erase-tool" data-tool="erase" title="Gomme (effacer le repère d\'un mot)" aria-pressed="' + (activeTool==="erase") + '">&#9003;</button>';
+    out += '</div>';
+    return out;
+  }
+
+  function wordHTML(si, word, wi, notesHere){
+    var key = gKey(si,wi);
+    var ann = state.annotations[key] || {};
+    var gBought = !!state.boughtG[key];
+    var autoCase = (gBought && (word.cls==="nom" || word.cls==="adj" || word.cls==="article")) ? getCaseFromGrammar(word.grammar) : null;
+    var colorKey = autoCase || ann.color || null;
+    var coreClass = "word-core" + (colorKey ? " case-"+colorKey : "") + (ann.framed ? " framed" : "");
+    var coreLabel = autoCase ? (word.core + ", cas identifié : " + word.grammar) : "Repérer " + word.core;
+    var bracketOpenHTML = ann.bracketOpen ? '<span class="bracket" aria-hidden="true">[</span>' : "";
+    var bracketCloseHTML = ann.bracketClose ? '<span class="bracket" aria-hidden="true">]</span>' : "";
+
+    if(!word.cls && notesHere.length===0){
+      return '<span class="word-unit"><span class="word-text">' + bracketOpenHTML + '<button type="button" class="' + coreClass + '" data-word="' + si + ':' + wi + '" aria-label="' + esc(coreLabel) + '">' + esc(word.core+word.punct) + '</button>' + bracketCloseHTML + '</span></span>';
+    }
+    var html = '<span class="word-unit"><span class="word-text">' + bracketOpenHTML
+      + '<button type="button" class="' + coreClass + '" data-word="' + si + ':' + wi + '" aria-label="' + esc(coreLabel) + '">' + esc(word.core+word.punct) + '</button>' + bracketCloseHTML;
+    notesHere.forEach(function(n){
+      var ni = SENTENCES[si].notes.indexOf(n);
+      var num = n.num || (ni+1);
+      if(n.free){
+        html += '<span class="note-mark free" aria-hidden="true">' + num + '</span>';
+        return;
+      }
+      var key = gKey(si, ni);
+      var bought = !!state.boughtNote[key];
+      html += '<button type="button" class="note-mark' + (bought?" bought":"") + '" data-note="' + si + ":" + ni + '" aria-label="' + (bought? "Voir l\'aide de syntaxe " + num : "Acheter l\'aide de syntaxe " + num + " — " + fmt(syntaxPrice()) + " " + loc('currencyAbbr')) + '">' + num + '</button>';
+    });
+    html += '</span>';
+    if(word.cls){
+      var isArticle = word.cls==="article";
+      var boxEligible = word.given || (RARE_VOCAB_BOX && word.rare);
+      var usesBox = currentLang==="grc" || RARE_VOCAB_BOX;
+      var isGiven = boxEligible && state.mode==="tiro";
+      var showInlineGiven = isGiven && !usesBox;
+      var vBought = !!state.boughtV[key];
+      var gPrice = priceG(word), vPrice = priceV(word);
+      html += '<span class="chip-row">'
+        + '<button type="button" class="chip' + (gBought?" bought":"") + '" data-buy="g:' + si + ':' + wi + '" ' + (gBought||state.budget<gPrice ? "disabled":"") + ' title="' + (gBought?"Grammaire révélée":"Grammaire — " + fmt(gPrice) + " " + loc('currencyAbbr')) + '" aria-label="' + (gBought?"Grammaire révélée":"Acheter la grammaire de " + esc(word.core) + " — " + fmt(gPrice) + " " + loc('currencyAbbr')) + '">G</button>'
+        + ((isGiven || isArticle) ? '' : '<button type="button" class="chip' + (vBought?" bought":"") + '" data-buy="v:' + si + ':' + wi + '" ' + (vBought||state.budget<vPrice ? "disabled":"") + ' title="' + (vBought?"Sens révélé":"Vocabulaire — " + fmt(vPrice) + " " + loc('currencyAbbr')) + '" aria-label="' + (vBought?"Sens révélé":"Acheter le sens de " + esc(word.core) + " — " + fmt(vPrice) + " " + loc('currencyAbbr')) + '">V</button>')
+        + '</span>';
+      if(gBought || vBought || showInlineGiven){
+        html += '<span class="reveal-row">';
+        if(gBought) html += '<span class="reveal-tag g">' + esc(word.grammar) + ' <b>(&minus;' + fmt(gPrice) + ' ' + loc('currencyAbbr') + ')</b></span>';
+        if(showInlineGiven) html += '<span class="reveal-tag v given">' + esc(word.meaning) + '</span>';
+        else if(vBought) html += '<span class="reveal-tag v">' + esc(word.meaning) + ' <b>(&minus;' + fmt(vPrice) + ' ' + loc('currencyAbbr') + ')</b></span>';
+        html += '</span>';
+      }
+    }
+    if(ann.colorRewarded || ann.frameRewarded){
+      html += '<span class="reward-badge">&#10003; +' + fmt(REWARD) + ' ' + loc('currencyAbbr') + '</span>';
+    }
+    html += '</span>';
+    return html;
+  }
+
+  function vocabBoxHTML(si, s){
+    if(state.mode!=="tiro") return "";
+    var usesBox = currentLang==="grc" || RARE_VOCAB_BOX;
+    if(!usesBox) return "";
+    var items = s.words.filter(function(word){
+      if(word.cls==="article") return false;
+      return word.given || (RARE_VOCAB_BOX && word.rare);
+    });
+    if(!items.length) return "";
+    var rows = items.map(function(word){
+      var text = word.cls==="invariable" ? (word.core + " : " + word.meaning) : word.meaning;
+      return '<div class="vocab-item"><span class="vocab-lemma">' + esc(text) + '</span></div>';
+    }).join("");
+    return '<section class="card vocab-box"><h2>Vocabulaire</h2>' + rows + '</section>';
+  }
+
+  function playHTML(){
+    var si = state.current;
+    var s = SENTENCES[si];
+    var words = s.words.map(function(word, wi){
+      var notesHere = s.notes.filter(function(n){ return n.after===wi; });
+      return wordHTML(si, word, wi, notesHere);
+    }).join("");
+
+    var notesBlock;
+    {
+      var seenFreeNums = {};
+      var noteItems = [];
+      var anyPurchasable = false;
+      s.notes.forEach(function(n, ni){
+        var num = n.num || (ni+1);
+        if(n.free){
+          if(seenFreeNums[num]) return;
+          seenFreeNums[num] = true;
+          noteItems.push('<div class="note-item"><b>' + num + '</b>' + esc(n.text) + '</div>');
+          return;
+        }
+        anyPurchasable = true;
+        var key = gKey(si, ni);
+        if(!state.boughtNote[key]) return;
+        noteItems.push('<div class="note-item" id="note-' + key + '"><b>' + num + '</b>' + esc(n.text) + ' <b>(&minus;' + fmt(syntaxPrice()) + ' ' + loc('currencyAbbr') + ')</b></div>');
+      });
+      if(noteItems.length){
+        notesBlock = '<div class="aide"><small>Notes</small>' + noteItems.join("") + '</div>';
+      } else if(anyPurchasable){
+        notesBlock = '<p class="aide-empty">Clique un chiffre en exposant dans le texte pour acheter une aide de syntaxe.</p>';
+      } else {
+        notesBlock = '';
+      }
+    }
+
+    var refBlock = "";
+    if(state.refViewed[si]){
+      refBlock = '<div class="ref-box"><span class="tag">Traduction de référence</span>' + esc(s.ref) + ' <b>(&minus;' + fmt(REF_PRICE) + ' ' + loc('currencyAbbr') + ')</b></div>';
+    }
+    var cmpLabel = state.refViewed[si] ? "Traduction de référence affichée" : "Révéler la traduction (attention : " + fmt(REF_PRICE) + " " + loc('currencyName') + " !!!)";
+    var cmpDisabled = state.refViewed[si] || state.budget < REF_PRICE;
+    var hasAnswer = !!(state.answers[si]||"").trim();
+    var validateDisabled = state.validated[si] || !hasAnswer;
+    var validateLabel = state.validated[si] ? "Traduction validée" : "Valider ma traduction";
+
+    var recapBlock;
+    var doneItems = [];
+    SENTENCES.forEach(function(s2, i){
+      if(!isDone(i)) return;
+      var text = (state.answers[i]||"").trim() || s2.ref;
+      doneItems.push('<div class="note-item"><b>' + (i+1) + '</b>' + esc(text) + '</div>');
+    });
+    if(doneItems.length){
+      recapBlock = '<div class="aide" style="border-left-color:var(--good)"><small style="color:var(--good)">Rappel des phrases déjà traduites</small>' + doneItems.join("") + '</div>';
+    } else {
+      recapBlock = '<p class="scene">Rappel des phrases déjà traduites : aucune pour l\'instant.</p>';
+    }
+
+    var curMode2 = MODES.find(function(m){ return m.id===state.mode; });
+    return pipsHTML()
+      + '<div class="meta">' + esc(TITRE_TEXTE) + ' — Phrase ' + (si+1) + ' / ' + SENTENCES.length + (curMode2 ? ' · ' + esc(curMode2.nom) : '') + '</div>'
+      + recapBlock
+      + '<section class="tablet" aria-label="Phrase latine">'
+      + annotateBarHTML()
+      + '<div class="sentence-flow">' + words + '</div>'
+      + notesBlock
+      + '</section>'
+      + vocabBoxHTML(si, s)
+      + '<label class="field"><span>Ta traduction</span><textarea id="answerBox" placeholder="Écris ta traduction ici…">' + esc(state.answers[si]||"") + '</textarea></label>'
+      + '<div class="row">'
+      + '<button class="btn primary" id="validateBtn" type="button" ' + (validateDisabled?"disabled":"") + ' title="' + (hasAnswer?"Marque cette phrase comme traduite, gratuit":"Écris d\'abord ta traduction") + '">' + validateLabel + '</button>'
+      + '<button class="btn" id="cmpBtn" type="button" ' + (cmpDisabled?"disabled":"") + ' title="' + (state.refViewed[si]?"":"Coûte " + fmt(REF_PRICE) + " " + loc('currencyAbbr')) + '">' + cmpLabel + '</button>'
+      + '</div>'
+      + refBlock
+      + '<div class="nav-row"><button class="btn" id="prevBtn" type="button" ' + (si===0?"disabled":"") + '>&larr; Phrase précédente</button>'
+      + '<button class="btn" id="nextBtn" type="button" ' + (si===SENTENCES.length-1?"disabled":"") + '>Phrase suivante &rarr;</button></div>'
+      + tariffCardHTML();
+  }
+
+  function recapText(){
+    var untranslated = untranslatedCount();
+    var score = effectiveScore();
+    var rank = loc('ranks').find(function(r){ return score >= r.min; });
+    var ab = loc('currencyAbbr');
+    var out = loc('heroTitle').toUpperCase() + " — récapitulatif\n";
+    out += "Texte : " + TITRE_TEXTE + "\n";
+    var curModeRecap = MODES.find(function(m){ return m.id===state.mode; });
+    if(curModeRecap) out += "Parcours : " + curModeRecap.nom + " (" + curModeRecap.sous_titre + ")\n";
+    if(state.name) out += "Élève : " + state.name + "\n";
+    out += "Bourse restante : " + fmt(state.budget) + " / " + fmt(START_BUDGET) + " " + ab + "\n";
+    if(untranslated) out += "Phrases non traduites (référence consultée) : " + untranslated + " × -" + fmt(UNTRANSLATED_PENALTY) + " " + ab + "\n";
+    out += "Score final : " + fmt(score) + " / " + fmt(START_BUDGET) + " " + ab + " — " + rank.title + "\n";
+    out += "--------------------------------------------------\n\n";
+    SENTENCES.forEach(function(s, si){
+      out += (si+1) + ". " + s.words.map(function(wd){return wd.core+wd.punct;}).join(" ") + "\n";
+      out += "Traduction de l'élève : " + (state.answers[si] || "(aucune traduction saisie)") + "\n";
+      var hints = [];
+      s.words.forEach(function(word, wi){
+        if(state.boughtG[gKey(si,wi)]) hints.push("G / " + word.core + " : " + word.grammar);
+        if(state.boughtV[gKey(si,wi)]) hints.push("V / " + word.core + " : " + word.meaning);
+      });
+      s.notes.forEach(function(n, ni){ if(state.boughtNote[gKey(si,ni)]) hints.push("Syntaxe " + (ni+1) + " : " + n.text); });
+      if(state.refViewed[si]) hints.push("Traduction de référence consultée : " + s.ref);
+      if(state.validated[si]) hints.push("Traduction validée par l'élève (sans consulter la référence)");
+      out += "Indices sollicités : " + (hints.length ? "\n  - " + hints.join("\n  - ") : "aucun") + "\n";
+      out += "Dépense pour cette phrase : " + fmt(sentenceSpent(si)) + " " + ab + "\n\n";
+    });
+    return out;
+  }
+  function slugify(s){
+    return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+  }
+  function sentenceSpent(si){
+    var s = SENTENCES[si], total = 0;
+    s.words.forEach(function(word, wi){
+      if(state.boughtG[gKey(si,wi)]) total += priceG(word);
+      if(state.boughtV[gKey(si,wi)]) total += priceV(word);
+    });
+    s.notes.forEach(function(n, ni){ if(state.boughtNote[gKey(si,ni)]) total += syntaxPrice(); });
+    return total;
+  }
+
+  function untranslatedCount(){
+    var n = 0;
+    SENTENCES.forEach(function(_, i){ if(state.refViewed[i]) n++; });
+    return n;
+  }
+  function effectiveScore(){
+    return roundHalf(state.budget - untranslatedCount() * UNTRANSLATED_PENALTY);
+  }
+
+  function shopHTML(score){
+    var ab = loc('currencyAbbr');
+    var shop = loc('shop');
+    var affordable = shop.filter(function(i){ return score >= i.price; });
+    var next = shop.find(function(i){ return score < i.price; });
+    var html = '<section class="card"><h2>' + esc(loc('shopTitle')) + '</h2>';
+    if(affordable.length){
+      html += '<p class="lead">Avec ' + fmt(score) + ' ' + ab + ', tu peux t\'offrir :</p><ul class="final-list">'
+        + affordable.map(function(i){
+            return '<li><span class="lat">' + esc(i.name) + '</span><span class="tag" style="border-color:var(--good);color:var(--good)">' + fmt(i.price) + ' ' + ab + '</span></li>';
+          }).join('')
+        + '</ul>';
+    } else {
+      html += '<p class="lead muted">Avec ' + fmt(score) + ' ' + ab + ', tu ne peux encore rien t\'offrir chez le marchand.</p>';
+    }
+    if(next){
+      html += '<p class="hint">Encore ' + fmt(roundHalf(next.price - score)) + ' ' + ab + ' et tu pourrais t\'offrir : ' + esc(next.name) + ' (' + fmt(next.price) + ' ' + ab + ').</p>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function summaryHTML(){
+    var untranslated = untranslatedCount();
+    var score = effectiveScore();
+    var rank = loc('ranks').find(function(r){ return score >= r.min; });
+    var ab = loc('currencyAbbr');
+    var list = SENTENCES.map(function(s, si){
+      var spent = sentenceSpent(si);
+      var tags = '<span class="tag">' + fmt(spent) + ' ' + ab + ' dépensés</span>';
+      if(state.refViewed[si]) tags += '<span class="tag" style="border-color:var(--warn);color:var(--warn)">non traduite — référence consultée</span>';
+      else if(state.validated[si]) tags += '<span class="tag" style="border-color:var(--good);color:var(--good)">traduction validée</span>';
+      return '<li><span class="lat">' + esc(s.words.map(function(wd){return wd.core+wd.punct;}).join(" ")) + '</span>'
+        + '<div class="ans">' + esc(state.answers[si] || "(aucune traduction saisie)") + '</div>'
+        + tags + '</li>';
+    }).join("");
+    var scoreLine = untranslated
+      ? '<p class="hint">Bourse restante : ' + fmt(state.budget) + ' ' + ab + '. ' + untranslated + ' phrase' + (untranslated>1?'s':'') + ' non traduite' + (untranslated>1?'s':'') + ' (traduction de référence consultée) : &minus;' + fmt(untranslated*UNTRANSLATED_PENALTY) + ' ' + ab + '. Score retenu pour le rang : <strong>' + fmt(score) + ' ' + ab + '</strong>.</p>'
+      : '';
+    return '<div class="meta">Fin du texte · ' + esc(TITRE_TEXTE) + (state.name?" · "+esc(state.name):"") + '</div>'
+      + '<p class="big">' + fmt(score) + ' / ' + fmt(START_BUDGET) + ' ' + ab + '</p>'
+      + '<p class="rank">' + rank.title + '</p>'
+      + '<p class="lead muted">' + rank.note + '</p>'
+      + scoreLine
+      + shopHTML(score)
+      + '<section class="card"><h2>' + esc(TITRE_TEXTE) + '</h2><ul class="final-list">' + list + '</ul></section>'
+      + '<section class="card"><h2>Récapitulatif pour le professeur</h2>'
+      + '<textarea class="recap" id="recapBox" readonly>' + esc(recapText()) + '</textarea>'
+      + '<div class="row">'
+      + '<button class="btn primary" id="exportBtn" type="button" ' + (downloadsApi?"":'disabled title="Export indisponible dans cette vue"') + '>Exporter en document (.txt)</button>'
+      + '<button class="btn" id="copyBtn" type="button">Copier le texte</button>'
+      + '<button class="btn quiet" id="backBtn" type="button">Revoir les phrases</button>'
+      + '<button class="btn" id="restartBtn" type="button">Recommencer</button>'
+      + '</div>'
+      + '<p class="hint" id="copiedMsg" role="status"></p></section>'
+      + tariffCardHTML();
+  }
+
+  function renderBrand(){
+    var brandName = document.getElementById("brandName");
+    if(!brandName) return;
+    brandName.innerHTML = screen==="choice"
+      ? "Choisis ton<br>défi"
+      : loc('brandLines').join("<br>");
+  }
+
+  function render(){
+    renderBrand();
+    renderPurse();
+    var app = document.getElementById("app");
+    app.innerHTML = screen==="choice" ? choiceHTML() : screen==="intro" ? introHTML() : screen==="rules" ? rulesHTML() : screen==="game" ? playHTML() : summaryHTML();
+    wire();
+  }
+
+  function wire(){
+    document.querySelectorAll("[data-choose]").forEach(function(btn){
+      btn.addEventListener("click", function(){ chooseText(btn.dataset.choose); });
+    });
+    var changeTextBtn = document.getElementById("changeTextBtn");
+    if(changeTextBtn) changeTextBtn.addEventListener("click", function(){ screen="choice"; render(); window.scrollTo(0,0); });
+
+    document.querySelectorAll("[data-mode]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.mode = btn.dataset.mode;
+        saveState();
+        screen = "rules";
+        render();
+        window.scrollTo(0,0);
+      });
+    });
+    var beginBtn = document.getElementById("beginBtn");
+    if(beginBtn) beginBtn.addEventListener("click", function(){ screen="game"; render(); window.scrollTo(0,0); });
+
+    var nomInput = document.getElementById("nomInput");
+    if(nomInput) nomInput.addEventListener("input", function(){ state.name = nomInput.value; saveState(); });
+
+    document.querySelectorAll("[data-goto]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.current = +btn.dataset.goto; saveState(); render(); window.scrollTo(0,0);
+      });
+    });
+    var finalPip = document.getElementById("finalPip");
+    if(finalPip) finalPip.addEventListener("click", function(){ screen="summary"; render(); window.scrollTo(0,0); });
+
+    document.querySelectorAll("[data-buy]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var parts = btn.dataset.buy.split(":");
+        var type=parts[0], si=+parts[1], wi=+parts[2];
+        if(type==="g") buyG(si,wi); else buyV(si,wi);
+      });
+    });
+    document.querySelectorAll("[data-note]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var parts = btn.dataset.note.split(":");
+        buyNote(+parts[0], +parts[1]);
+      });
+    });
+
+    document.querySelectorAll("[data-tool]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        activeTool = (activeTool===btn.dataset.tool) ? null : btn.dataset.tool;
+        render();
+      });
+    });
+    document.querySelectorAll("[data-word]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(!activeTool) return;
+        var parts = btn.dataset.word.split(":");
+        var si=+parts[0], wi=+parts[1];
+        var word = SENTENCES[si].words[wi];
+        var key = gKey(si,wi);
+        var locked = !!state.boughtG[key] && (word.cls==="nom" || word.cls==="adj");
+        var ann = state.annotations[key] || {};
+        var originRect = btn.getBoundingClientRect();
+        var earned = false;
+        if(activeTool==="frame"){
+          if(ann.framed){
+            ann.framed = false;
+          } else {
+            var firstFrameTry = !ann.frameAttempted;
+            ann.framed = true;
+            if(firstFrameTry){
+              ann.frameAttempted = true;
+              if(isConjugatedVerb(word)){
+                ann.frameRewarded = true;
+                reward(REWARD);
+                earned = true;
+              }
+            }
+          }
+        } else if(activeTool==="bracketOpen"){
+          ann.bracketOpen = !ann.bracketOpen;
+        } else if(activeTool==="bracketClose"){
+          ann.bracketClose = !ann.bracketClose;
+        } else if(activeTool==="erase"){
+          ann.framed = false;
+          ann.bracketOpen = false;
+          ann.bracketClose = false;
+          if(!locked) ann.color = null;
+        } else if(activeTool.indexOf("color:")===0 && !locked){
+          var c = activeTool.slice(6);
+          if(ann.color===c){
+            ann.color = null;
+          } else {
+            var firstColorTry = !ann.colorAttempted;
+            ann.color = c;
+            if(firstColorTry){
+              ann.colorAttempted = true;
+              if(c===getCaseFromGrammar(word.grammar)){
+                ann.colorRewarded = true;
+                reward(REWARD);
+                earned = true;
+              }
+            }
+          }
+        }
+        state.annotations[key] = ann;
+        saveState();
+        render();
+        if(earned) flyToPurse(originRect, REWARD);
+      });
+    });
+
+    var answerBox = document.getElementById("answerBox");
+    if(answerBox) answerBox.addEventListener("input", function(){
+      state.answers[state.current] = answerBox.value; saveState();
+      var vBtn = document.getElementById("validateBtn");
+      if(vBtn && !state.validated[state.current]) vBtn.disabled = !answerBox.value.trim();
+    });
+
+    var validateBtn = document.getElementById("validateBtn");
+    if(validateBtn) validateBtn.addEventListener("click", function(){
+      var si = state.current;
+      if(state.validated[si] || !(state.answers[si]||"").trim()) return;
+      state.validated[si] = true; saveState(); render();
+    });
+
+    var cmpBtn = document.getElementById("cmpBtn");
+    if(cmpBtn) cmpBtn.addEventListener("click", function(){
+      var si = state.current;
+      if(state.refViewed[si] || state.budget < REF_PRICE) return;
+      spend(REF_PRICE);
+      state.refViewed[si] = true; saveState(); render();
+    });
+    var prevBtn = document.getElementById("prevBtn");
+    if(prevBtn) prevBtn.addEventListener("click", function(){
+      state.current = Math.max(0, state.current-1); saveState(); render(); window.scrollTo(0,0);
+    });
+    var nextBtn = document.getElementById("nextBtn");
+    if(nextBtn) nextBtn.addEventListener("click", function(){
+      state.current = Math.min(SENTENCES.length-1, state.current+1); saveState(); render(); window.scrollTo(0,0);
+    });
+
+    var copyBtn = document.getElementById("copyBtn");
+    if(copyBtn) copyBtn.addEventListener("click", function(){
+      var box = document.getElementById("recapBox"), msg = document.getElementById("copiedMsg");
+      box.select();
+      try{
+        navigator.clipboard.writeText(recapText()).then(function(){ msg.textContent="Copié."; }, function(){ msg.textContent="Copie bloquée : sélectionne le texte et copie-le avec Ctrl+C."; });
+      }catch(e){ msg.textContent="Copie bloquée : sélectionne le texte et copie-le avec Ctrl+C."; }
+    });
+    setupConfirmButton(document.getElementById("restartBtn"));
+
+    var backBtn = document.getElementById("backBtn");
+    if(backBtn) backBtn.addEventListener("click", function(){ screen="game"; render(); window.scrollTo(0,0); });
+
+    var exportBtn = document.getElementById("exportBtn");
+    if(exportBtn) exportBtn.addEventListener("click", function(){
+      if(!downloadsApi) return;
+      var msg = document.getElementById("copiedMsg");
+      var textSlug = slugify(TITRE_TEXTE) || "recap";
+      var base = state.name ? textSlug + "-" + slugify(state.name) : textSlug;
+      downloadsApi.save({ filename: base + ".txt", data: recapText() }).then(function(){
+        msg.textContent = "Document enregistré.";
+      }).catch(function(err){
+        msg.textContent = (err && err.code==="declined") ? "Export annulé." : "Export impossible pour le moment : copie le texte ci-dessus à la place.";
+      });
+    });
+  }
+
+  function doReset(){
+    if(activeTextId){
+      state = defaultState();
+      saveState();
+    }
+    pendingDelta = null;
+    screen = "choice";
+    render();
+    window.scrollTo(0,0);
+  }
+
+  function setupConfirmButton(btn){
+    if(!btn || btn.dataset.confirmWired) return;
+    btn.dataset.confirmWired = "1";
+    var original = btn.textContent;
+    var timer = null;
+    btn.addEventListener("click", function(){
+      if(timer){
+        clearTimeout(timer);
+        timer = null;
+        btn.textContent = original;
+        doReset();
+        return;
+      }
+      btn.textContent = "Confirmer ? (bourse et indices remis à zéro)";
+      timer = setTimeout(function(){ timer = null; btn.textContent = original; }, 4000);
+    });
+  }
+  document.getElementById("homeBtn").addEventListener("click", doReset);
+
+  function hasProgress(){
+    return state.current !== 0 || Object.keys(state.boughtG).length || Object.keys(state.boughtV).length || Object.keys(state.refViewed).length;
+  }
+
+  function chooseText(id){
+    if(!loadTextById(id)) return;
+    activeTextId = id;
+    saveActiveTextId(id);
+    state = loadState();
+    pendingDelta = null;
+    activeTool = null;
+    screen = hasProgress() ? "game" : "intro";
+    render();
+    window.scrollTo(0,0);
+  }
+
+  (function initActiveText(){
+    var saved = loadActiveTextId();
+    if(saved && TEXTES.some(function(t){ return t.id===saved; })){
+      loadTextById(saved);
+      activeTextId = saved;
+      state = loadState();
+      screen = hasProgress() ? "game" : "choice";
+    } else {
+      screen = "choice";
+    }
+  })();
+
+  var downloadsApi = null;
+  if(window.claude && window.claude.use){
+    window.claude.use("downloads").then(function(api){
+      downloadsApi = api;
+      if(screen==="summary") render();
+    }).catch(function(){ downloadsApi = null; });
+  }
+
+  render();
+})();
+</script>
