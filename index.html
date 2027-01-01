@@ -1455,6 +1455,21 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
   }
 
+  function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+  function b64decode(str){ return decodeURIComponent(escape(atob(str))); }
+
+  function encodeSaveCode(){
+    return b64encode(JSON.stringify({ t: activeTextId, s: state }));
+  }
+
+  function decodeSaveCode(code){
+    try{
+      var payload = JSON.parse(b64decode(String(code||"").trim()));
+      if(!payload || !payload.s || typeof payload.s.budget !== "number") return null;
+      return payload;
+    }catch(e){ return null; }
+  }
+
   function renderPurse(){
     var el = document.getElementById("purse");
     var textEl = document.getElementById("purseText");
@@ -1716,6 +1731,14 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
       + '</div>' + loc('figureFn')() + '</div>'
       + '<section class="card">'
       + '<label class="field"><span>Ton prénom (pour le récapitulatif)</span><input type="text" id="nomInput" autocomplete="off" value="' + esc(state.name) + '" style="width:100%;max-width:300px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)"></label>'
+      + '<div class="row" style="margin-top:10px">'
+        + '<button class="btn quiet" id="showImportBtn" type="button">J\'ai un code de sauvegarde</button>'
+      + '</div>'
+      + '<div id="importBox" hidden style="margin-top:10px">'
+        + '<label class="field"><span>Colle ici ton code de sauvegarde</span><textarea id="importCode" rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-family:monospace;font-size:.8rem"></textarea></label>'
+        + '<div class="row"><button class="btn primary" id="importBtn" type="button">Charger ce code</button></div>'
+        + '<p class="hint" id="importStatus"></p>'
+      + '</div>'
       + '</section>'
       + '<section class="card"><h2>Choisis ton parcours</h2>'
       + '<div class="text-cards">' + modeCards + '</div>'
@@ -1955,7 +1978,20 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
       + refBlock
       + '<div class="nav-row"><button class="btn" id="prevBtn" type="button" ' + (si===0?"disabled":"") + '>&larr; Phrase précédente</button>'
       + '<button class="btn" id="nextBtn" type="button" ' + (si===SENTENCES.length-1?"disabled":"") + '>Phrase suivante &rarr;</button></div>'
+      + saveCodeCardHTML()
       + tariffCardHTML();
+  }
+
+  function saveCodeCardHTML(){
+    return '<section class="card"><h2>Ton code de sauvegarde</h2>'
+      + '<p class="hint">Si tu dois t\'arrêter avant la fin, clique ici pour obtenir un code à copier : tu le recolleras la prochaine fois, sur n\'importe quel ordinateur.</p>'
+      + '<div class="row"><button class="btn quiet" id="genCodeBtn" type="button">Générer mon code</button></div>'
+      + '<div id="codeBox" hidden style="margin-top:10px">'
+      + '<textarea id="saveCodeText" rows="3" readonly style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-family:monospace;font-size:.8rem"></textarea>'
+      + '<div class="row" style="margin-top:8px"><button class="btn" id="copyCodeBtn" type="button">Copier</button></div>'
+      + '<p class="hint" id="copyStatus"></p>'
+      + '</div>'
+      + '</section>';
   }
 
   function recapText(){
@@ -2106,6 +2142,32 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
     var nomInput = document.getElementById("nomInput");
     if(nomInput) nomInput.addEventListener("input", function(){ state.name = nomInput.value; saveState(); });
 
+    var showImportBtn = document.getElementById("showImportBtn");
+    if(showImportBtn) showImportBtn.addEventListener("click", function(){
+      var box = document.getElementById("importBox");
+      if(box) box.hidden = !box.hidden;
+    });
+
+    var importBtn = document.getElementById("importBtn");
+    if(importBtn) importBtn.addEventListener("click", function(){
+      var statusEl = document.getElementById("importStatus");
+      var codeEl = document.getElementById("importCode");
+      var payload = decodeSaveCode(codeEl ? codeEl.value : "");
+      if(!payload){
+        if(statusEl) statusEl.textContent = "Ce code est illisible : vérifie que tu l'as bien copié en entier.";
+        return;
+      }
+      if(payload.t !== activeTextId){
+        if(statusEl) statusEl.textContent = "Ce code correspond à un autre texte.";
+        return;
+      }
+      state = payload.s;
+      saveState();
+      screen = hasProgress() ? "game" : "intro";
+      render();
+      window.scrollTo(0,0);
+    });
+
     document.querySelectorAll("[data-goto]").forEach(function(btn){
       btn.addEventListener("click", function(){
         state.current = +btn.dataset.goto; saveState(); render(); window.scrollTo(0,0);
@@ -2221,6 +2283,30 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:.01em}
     var nextBtn = document.getElementById("nextBtn");
     if(nextBtn) nextBtn.addEventListener("click", function(){
       state.current = Math.min(SENTENCES.length-1, state.current+1); saveState(); render(); window.scrollTo(0,0);
+    });
+
+    var genCodeBtn = document.getElementById("genCodeBtn");
+    if(genCodeBtn) genCodeBtn.addEventListener("click", function(){
+      var box = document.getElementById("codeBox");
+      var textEl = document.getElementById("saveCodeText");
+      textEl.value = encodeSaveCode();
+      box.hidden = false;
+      textEl.focus();
+      textEl.select();
+    });
+    var copyCodeBtn = document.getElementById("copyCodeBtn");
+    if(copyCodeBtn) copyCodeBtn.addEventListener("click", function(){
+      var textEl = document.getElementById("saveCodeText");
+      var statusEl = document.getElementById("copyStatus");
+      textEl.focus();
+      textEl.select();
+      var done = function(){ if(statusEl) statusEl.textContent = "Code copié !"; };
+      var fail = function(){ if(statusEl) statusEl.textContent = "Sélectionne le code ci-dessus et copie-le (Ctrl+C)."; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(textEl.value).then(done).catch(fail);
+      } else {
+        try{ document.execCommand("copy") ? done() : fail(); }catch(e){ fail(); }
+      }
     });
 
     var copyBtn = document.getElementById("copyBtn");
